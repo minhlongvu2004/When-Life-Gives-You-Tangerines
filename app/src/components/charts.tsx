@@ -1,6 +1,7 @@
 "use client";
 
 import { Area, AreaChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceArea, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { ReactNode } from "react";
 import type { MonthRow } from "@/lib/data";
 import { money } from "@/lib/engine";
 import type { Projection } from "@/lib/shocks";
@@ -33,19 +34,19 @@ function TipBox({ title, rows }: { title: string; rows: { color?: string; label:
   );
 }
 
-export function InOutChart({ rows }: { rows: MonthRow[] }) {
+export function InOutChart({ rows, help, height = 160 }: { rows: MonthRow[]; help?: ReactNode; height?: number }) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-sm font-medium">Money in vs money out, by month</div>
+        <div className="flex items-center gap-1.5 text-sm font-medium">Money in vs money out, by month{help}</div>
         <div className="flex gap-3">
           <LegendKey color="var(--series-1)" label="Money in" />
           <LegendKey color="var(--series-2)" label="Money out" />
         </div>
       </div>
-      <div className="h-40">
+      <div style={{ height }}>
         <ResponsiveContainer>
-          <LineChart data={rows} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+          <LineChart data={rows} syncId="customer" margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--grid)" />
             <XAxis dataKey="month" tickFormatter={monthLabel} {...axis} minTickGap={28} />
             <YAxis tickFormatter={compact} {...axis} axisLine={false} width={52} />
@@ -86,17 +87,17 @@ export function InOutChart({ rows }: { rows: MonthRow[] }) {
   );
 }
 
-export function BalanceChart({ rows, buffer }: { rows: MonthRow[]; buffer: number }) {
+export function BalanceChart({ rows, buffer, help, height = 160 }: { rows: MonthRow[]; buffer: number; help?: ReactNode; height?: number }) {
   const last6 = rows.slice(-6);
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="text-sm font-medium">Savings over time</div>
+        <div className="flex items-center gap-1.5 text-sm font-medium">Savings over time{help}</div>
         <span className="text-xs text-muted">dashed = savings B ({money(buffer)}, last 6 mo)</span>
       </div>
-      <div className="h-40">
+      <div style={{ height }}>
         <ResponsiveContainer>
-          <AreaChart data={rows} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+          <AreaChart data={rows} syncId="customer" margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="balFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.18} />

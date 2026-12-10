@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Customer · 5 options</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#FBF6F1; }
+  * { box-sizing:border-box; }
+  .scr { width:1280px; height:800px; transform-origin:0 0; position:absolute; font-family:Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif; color:#1F1A17; display:none; overflow:hidden; background:linear-gradient(180deg,#FFF8F2,#FBF6F1); }
+  .scr.active { display:block; }
+  .nav { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; font-size:14px; }
+  .brand { display:flex; gap:8px; align-items:center; font-weight:650; }
+  .dot { width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #FFB067, #F26B1D 60%, #D9540B); }
+  .links span { margin-left:22px; color:#7a6f68; }
+  .links .on { color:#1F1A17; font-weight:600; }
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 12px; font-size:13px; }
+  .muted { color:#8a7f78; }
+  .big { font-weight:750; letter-spacing:-0.03em; }
+  .cap { font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:#8a7f78; }
+  .card { background:#fff; border-radius:20px; border:1px solid #F0E6DE; }
+  .cta { background:#F26B1D; color:#fff; border-radius:999px; padding:12px 22px; font-weight:650; font-size:15px; display:inline-block; box-shadow:0 8px 20px #F26B1D40; cursor:pointer; border:0; font-family:inherit; white-space:nowrap; }
+  .cta:hover { background:#E4570F; }
+  .seg { display:inline-flex; background:#F4ECE5; border-radius:999px; padding:3px; }
+  .seg span { padding:5px 12px; border-radius:999px; font-size:12.5px; cursor:pointer; color:#6b605a; user-select:none; }
+  .seg span.on { background:#fff; color:#1F1A17; font-weight:600; box-shadow:0 1px 4px #0001; }
+  .red { color:#C62828; } .green { color:#1E7A43; } .acc { color:#E4570F; }
+  .kv .k { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:#8a7f78; }
+  .kv .v { font-size:24px; font-weight:750; letter-spacing:-.02em; margin-top:2px; }
+  .kv .s { font-size:12px; color:#8a7f78; margin-top:1px; }
+  .lg { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#6b605a; }
+  .lg i { width:14px; height:3px; border-radius:2px; display:inline-block; }
+  .hovtxt { font-size:12px; color:#6b605a; min-height:16px; }
+  .tang { position:relative; }
+  .tang .peel { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 38% 30%, #FFF3EA, #FBDCC6 70%, #F5C9AC); box-shadow:inset 0 -6px 18px #E4570F22, 0 14px 40px #F26B1D26; }
+  .tang .juice { position:absolute; left:0; right:0; bottom:0; background:radial-gradient(circle at 38% 0%, #FFB067, #F26B1D 55%, #C94A0A); transition:height .5s cubic-bezier(.2,.8,.2,1); }
+  .tang .juice::before { content:""; position:absolute; left:-10%; right:-10%; top:-6px; height:12px; border-radius:50%; background:#FF9A55; opacity:.9; }
+  .tang .gloss { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 24%, #ffffffaa, #ffffff00 34%); }
+  .tang .leaf { position:absolute; left:52%; top:-7%; width:22%; height:22%; background:linear-gradient(135deg,#6CC070,#2F8A3E); border-radius:0 100% 0 100%; transform:rotate(-18deg); }
+  .tang .stem { position:absolute; left:48%; top:-3%; width:5%; height:8%; background:#5B3A1E; border-radius:3px; }
+  .tang .num { position:absolute; inset:0; display:grid; place-items:center; text-align:center; }
+  .tang .num b { display:block; font-weight:800; letter-spacing:-0.04em; line-height:1; }
+  .tang .num small { display:block; font-size:12px; opacity:.85; margin-top:3px; line-height:1.2; }
+  .acct { border-radius:24px; color:#fff; padding:22px 24px; background:radial-gradient(circle at 85% 10%, #FFB067, #F26B1D 45%, #C94A0A); box-shadow:0 20px 40px #F26B1D40; position:relative; overflow:hidden; }
+  .acct::after { content:""; position:absolute; right:-60px; bottom:-60px; width:220px; height:220px; border-radius:50%; background:#ffffff1a; }
+  .ex { position:relative; height:118px; perspective:900px; cursor:pointer; }
+  .ex .in { position:absolute; inset:0; transition:transform .5s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d; }
+  .ex.flip .in { transform:rotateY(180deg); }
+  .ex .f, .ex .b { position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; padding:12px 14px; border:1px solid #F0E6DE; background:#fff; }
+  .ex .b { transform:rotateY(180deg); background:#1F1A17; color:#fff; border-color:#1F1A17; font-size:11.5px; line-height:1.45; }
+  .ex .b b { color:#FFB067; }
+  .ex .b code { display:block; font:600 11.5px ui-monospace,Consolas,monospace; color:#fff; background:#ffffff14; border-radius:6px; padding:3px 6px; margin:4px 0; }
+  .ex .q { position:absolute; top:10px; right:10px; width:18px; height:18px; border-radius:50%; border:1px solid #E5D8CE; color:#8a7f78; font-size:11px; display:grid; place-items:center; }
+  .ex .mean { font-size:12px; color:#55524d; margin-top:4px; line-height:1.35; }
+  .ltr { display:inline-grid; place-items:center; min-width:16px; height:16px; padding:0 3px; border-radius:5px; background:#1F1A17; color:#fff; font:700 10px ui-monospace,Consolas,monospace; letter-spacing:0; vertical-align:middle; margin-left:2px; }
+  .quote { border-left:3px solid #F26B1D; background:#FBF6F1; border-radius:0 10px 10px 0; padding:7px 10px; margin:6px 0; font-size:12.5px; }
+  .quote code { font:600 11.5px ui-monospace,Consolas,monospace; background:#F1E7DF; border-radius:4px; padding:0 3px; }
+  .quote pre { margin:4px 0 0; font:600 11px ui-monospace,Consolas,monospace; white-space:pre; }
+  .qh { position:relative; display:inline-block; vertical-align:middle; margin-left:4px; }
+  .qh > i { display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; border:1.2px solid #CFC3BA; color:#8a7f78; font:600 10px Inter,system-ui,sans-serif; font-style:normal; cursor:pointer; transition:.15s; text-transform:none; letter-spacing:0; }
+  .qh:hover > i, .qh.open > i { background:#F26B1D; border-color:#F26B1D; color:#fff; }
+  .pop { position:absolute; top:24px; left:-14px; width:340px; background:#fff; border:1px solid #EFE4DB; border-radius:16px; box-shadow:0 18px 44px #3a281e26; padding:12px; z-index:30; display:none; text-transform:none; letter-spacing:0; color:#1F1A17; font-size:13px; line-height:1.45; cursor:default; }
+  .pop.right { left:auto; right:-14px; }
+  .qh:hover .pop, .qh.open .pop { display:block; }
+  .pop .ph { display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; }
+  .pop .ph span { width:22px; height:22px; border-radius:7px; background:#F26B1D; color:#fff; display:grid; place-items:center; font-size:12px; }
+  .pop .tabs { display:flex; background:#F4ECE5; border-radius:10px; padding:3px; margin:10px 0; }
+  .pop .tabs b { flex:1; text-align:center; font-size:12px; font-weight:500; color:#8a7f78; padding:5px 0; border-radius:8px; cursor:pointer; }
+  .pop .tabs b.on { background:#fff; color:#1F1A17; font-weight:650; box-shadow:0 1px 3px #0001; }
+  .pop .pane { display:none; } .pop .pane.on { display:block; }
+  .pop .row { display:grid; grid-template-columns:86px 1fr; gap:8px; padding:3px 0; }
+  .pop .row b { font-weight:750; }
+  .pop .mth { white-space:pre-wrap; font:600 12.5px ui-monospace,Consolas,monospace; background:#FBF6F1; border:1px solid #F0E6DE; border-radius:10px; padding:8px 10px; line-height:1.6; }
+  .pop .warn { display:flex; gap:8px; margin-top:6px; color:#55524d; font-size:12.5px; }
+  .pop .warn::before { content:"!"; flex:none; width:16px; height:16px; border-radius:50%; background:#FFF1D6; color:#A0650A; font-weight:800; font-size:11px; display:grid; place-items:center; margin-top:1px; }
+  .pop .src { font-weight:700; }
+  #sw { position:fixed; top:0; left:0; right:0; height:46px; z-index:50; display:flex; gap:4px; align-items:center; justify-content:center; background:#1F1A17; color:#fff; padding:5px; font:500 13px Inter,system-ui,sans-serif; }
+  #sw button { all:unset; cursor:pointer; padding:6px 12px; border-radius:999px; color:#d9cdc5; white-space:nowrap; }
+  #sw button:hover { color:#fff; background:#ffffff14; }
+  #sw button.on { background:#F26B1D; color:#fff; font-weight:650; }
+  #sw .sep { width:1px; height:18px; background:#ffffff26; margin:0 4px; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#1F1A17; color:#fff; padding:10px 18px; border-radius:999px; font:500 14px Inter,system-ui,sans-serif; z-index:70; transition:.3s; }
+  #toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head><body>
+
+<!-- ============ 0 · Original (the live app, step 1) ============ -->
+<div class="scr" data-v="0" style="background:#faf8f5">
+  <iframe src="http://localhost:3123/?id=52783" style="width:1280px;height:800px;border:0;display:block" title="Original customer step"></iframe>
+</div>
+
+<!-- ============ 1 · Polished ============ -->
+<div class="scr" data-v="1">
+  <div data-top></div>
+  <div style="padding:0 40px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:center">
+      <div style="text-align:center">
+        <div class="tang" data-tang data-size="200" style="width:200px;height:200px;margin:0 auto"></div>
+        <div class="muted" style="font-size:12.5px;margin-top:10px">Savings cushion <span data-help="cushion"></span></div><div class="muted" style="font-size:12px;margin-top:2px">full tangerine = 6 months</div>
+      </div>
+      <div>
+        <div data-story></div>
+        <div data-kpis="explain" style="margin-top:14px"></div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:16px"><button class="cta" data-go>Hit them with a shock →</button><span class="muted" style="font-size:12.5px">Hover any <b style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.2px solid #CFC3BA;font-size:9.5px">?</b> to see what a number means and how it's worked out</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Money in vs money out, by month <span data-help="io"></span></b><span><span class="lg"><i style="background:#2E9E5B"></i>Money in</span> &nbsp;<span class="lg"><i style="background:#F26B1D"></i>Money out</span></span></div><div class="io" data-h="262" data-style="lines" style="margin-top:6px"></div></div>
+      <div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Savings over time <span data-help="sav"></span></b><span class="lg"><i style="background:#F26B1D;height:2px"></i>dashed = savings $20,056 (avg, last 6 mo)</span></div><div class="sav" data-h="262" style="margin-top:6px"></div></div>
+      <div class="hovtxt" data-k="hov" style="grid-column:1/3;margin-top:-10px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2 · Equation ============ -->
+<div class="scr" data-v="2">
+  <div data-top></div>
+  <div style="padding:0 40px;display:flex;flex-direction:column;gap:14px">
+    <div class="card" style="padding:22px 26px;display:grid;grid-template-columns:1fr 190px;gap:20px;align-items:center">
+      <div>
+        <div data-story></div>
+        <div data-kpis="equation" style="margin-top:18px"></div>
+      </div>
+      <div style="text-align:center">
+        <div class="tang" data-tang data-size="170" style="width:170px;height:170px;margin:0 auto"></div>
+        <div class="muted" style="font-size:12px;margin-top:8px">full = 6 months</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="card" style="padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Money in vs out, by month</b><span><span class="lg"><i style="background:#2E9E5B"></i>in</span> &nbsp;<span class="lg"><i style="background:#1F1A17"></i>out</span> &nbsp;<span class="lg"><i style="background:#C62828"></i>out &gt; in</span></span></div><div class="io" data-h="250" data-style="bars" style="margin-top:6px"></div></div>
+      <div class="card" style="padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Savings over time</b><span class="lg"><i style="background:#F26B1D;height:2px"></i>avg last 6 mo $20,056</span></div><div class="sav" data-h="250" style="margin-top:6px"></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="hovtxt" data-k="hov"></div><button class="cta" data-go>Hit them with a shock →</button></div>
+  </div>
+</div>
+
+<!-- ============ 3 · Bento ============ -->
+<div class="scr" data-v="3">
+  <div data-top></div>
+  <div style="padding:0 40px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;grid-template-rows:196px 172px 252px;gap:14px">
+    <div class="card" style="grid-row:1/3;padding:22px;display:flex;flex-direction:column">
+      <div data-story data-compact="1"></div>
+      <div style="display:flex;align-items:center;gap:18px;margin-top:auto">
+        <div class="tang" data-tang data-size="130" style="width:130px;height:130px;flex:none"></div>
+        <div style="flex:1" data-peers></div>
+      </div>
+    </div>
+    <div class="card kv" style="padding:16px 18px"><div class="k">Money in</div><div class="v">$22.3K</div><div class="s">per month</div><div class="mini" data-f="in" style="height:66px;margin-top:10px"></div></div>
+    <div class="card kv" style="padding:16px 18px"><div class="k">Money out</div><div class="v">$21.8K</div><div class="s">per month</div><div class="mini" data-f="out" style="height:66px;margin-top:10px"></div></div>
+    <div class="card kv" style="padding:16px 18px"><div class="k">Fixed costs</div><div class="v">$4.5K</div><div class="s">bills $4.4K · loan $0</div><div data-split style="margin-top:14px"></div></div>
+    <div class="card kv" style="padding:16px 18px"><div class="k">Savings</div><div class="v">$20.1K</div><div class="s">avg, last 6 mo</div><div class="mini" data-f="bal" style="height:58px;margin-top:10px"></div></div>
+    <div class="card kv" style="padding:16px 18px"><div class="k">Runway</div><div class="v green">120+</div><div class="s">no shortfall: they still earn more than they spend</div><div style="display:flex;gap:4px;margin-top:14px"><i style="flex:1;height:10px;border-radius:5px;background:#2E9E5B"></i><i style="flex:1;height:10px;border-radius:5px;background:#2E9E5B"></i><i style="flex:1;height:10px;border-radius:5px;background:#2E9E5B"></i><i style="flex:1;height:10px;border-radius:5px;background:#2E9E5B"></i></div></div>
+    <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;background:#1F1A17;color:#fff;border-color:#1F1A17"><div style="font-size:15px;line-height:1.4">Fine today. But if income stops, <b style="color:#FFB067">0.9 months</b> is all they have.</div><button class="cta" data-go>Hit them with a shock →</button></div>
+    <div class="card" style="grid-column:1/5;padding:14px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">5 years: money in vs out, and savings</b><span><span class="lg"><i style="background:#2E9E5B"></i>in</span> &nbsp;<span class="lg"><i style="background:#1F1A17"></i>out</span> &nbsp;<span class="lg"><i style="background:#F26B1D;height:6px;opacity:.5"></i>savings</span></span></div>
+      <div class="combo" data-h="188" style="margin-top:6px"></div>
+      <div class="hovtxt" data-k="hov"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4 · Timeline ============ -->
+<div class="scr" data-v="4">
+  <div data-top></div>
+  <div style="padding:0 40px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:grid;grid-template-columns:1fr 450px;gap:20px;align-items:end">
+      <div data-story></div>
+      <div style="display:flex;align-items:center;gap:16px;justify-content:flex-end">
+        <div class="tang" data-tang data-size="110" style="width:110px;height:110px;flex:none"></div>
+        <div data-peers style="width:300px"></div>
+      </div>
+    </div>
+    <div data-kpis="strip"></div>
+    <div class="card" style="padding:14px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Their last 5 years · hover a month</b><span><span class="lg"><i style="background:#F26B1D;height:6px;opacity:.5"></i>savings</span> &nbsp;<span class="lg"><i style="background:#2E9E5B"></i>kept that month</span> &nbsp;<span class="lg"><i style="background:#C62828"></i>spent more than came in</span></span></div>
+      <div class="timeline" data-h="320" style="margin-top:4px"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:-4px"><button class="cta" data-go>Hit them with a shock →</button></div>
+  </div>
+</div>
+
+<!-- ============ 5 · Bank app ============ -->
+<div class="scr" data-v="5">
+  <div data-top></div>
+  <div style="display:grid;grid-template-columns:360px 1fr;gap:18px;padding:0 40px">
+    <div style="display:flex;flex-direction:column;gap:12px;height:652px">
+      <div class="acct" style="flex:none">
+        <div style="display:flex;justify-content:space-between;font-size:13px;opacity:.9"><span>Today, with no shock</span><span>#52783</span></div>
+        <div style="font-size:13px;opacity:.85;margin-top:16px">Savings · avg, last 6 months</div>
+        <div class="big" style="font-size:42px">$20,056</div>
+        <div style="font-size:15px;font-weight:650;margin-top:8px;position:relative;z-index:1">Saving $482 a month, on a thin cushion.</div>
+      </div>
+      <div class="card" style="padding:14px 18px">
+        <div style="display:flex;align-items:center;gap:14px"><div class="tang" data-tang data-size="78" style="width:78px;height:78px;flex:none"></div><div style="font-size:13.5px;line-height:1.45">Their savings would cover <b>0.9 months</b> of normal spending if income stopped.</div></div>
+        <div data-peers style="margin-top:10px"></div>
+      </div>
+      <div class="card" style="padding:2px 18px" data-kpis="list"></div>
+    </div>
+    <div style="display:grid;grid-template-rows:1fr 1fr auto;gap:14px;height:652px">
+      <div class="card" style="padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Money in vs money out</b><div class="seg" data-range><span data-r="12">12 months</span><span class="on" data-r="65">5 years</span></div></div>
+        <div class="io" data-h="210" data-style="bars" style="margin-top:8px"></div>
+      </div>
+      <div class="card" style="padding:16px 20px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Savings over time</b><span class="hovtxt" data-k="hov"></span></div>
+        <div class="sav" data-h="210" style="margin-top:8px"></div>
+      </div>
+      <div style="text-align:right"><button class="cta" data-go>Hit them with a shock →</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="sw">
+  <span style="font-weight:650;margin-right:8px">Customer step</span><span class="sep"></span>
+  <button data-i="0">0 · Original</button><span class="sep"></span><button data-i="1">1 · Polished</button><button data-i="2">2 · Equation</button><button data-i="3">3 · Bento</button><button data-i="4">4 · Timeline</button><button data-i="5">5 · Bank app</button>
+</div>
+<div id="toast">Goes to the Shock screen</div>
+
+<script>
+(function () {
+  // #52783: metrics.json + accounts/52783.json [month, money_in, money_out, avg_daily_balance]
+  var M = { I: 22303.91, S: 21822.2, F: 4455.86, H: 4367.13, P: 0, B: 20056.49, peer: 1.80, all: 3.36 };
+  var R = [["2020-08",22438,0,19604],["2020-09",22331,3524,34415],["2020-10",22382,13466,45421],["2020-11",22408,17620,50277],["2020-12",33431,65673,30617],["2021-01",22273,32897,20287],["2021-02",25316,4580,26381],["2021-03",22347,12257,38565],["2021-04",22368,17606,43624],["2021-05",22380,19746,46647],["2021-06",33443,45357,38644],["2021-07",22352,16977,39379],["2021-08",22365,19557,41941],["2021-09",22380,18298,45318],["2021-10",22307,56907,27163],["2021-11",22298,5776,26862],["2021-12",33445,35477,38657],["2022-01",24414,38897,20813],["2022-02",22301,4580,27663],["2022-03",22302,38525,26471],["2022-04",22281,20973,22865],["2022-05",22307,17543,29045],["2022-06",33446,37491,39986],["2022-07",22290,22596,25121],["2022-08",22309,18298,29693],["2022-09",22282,33888,23115],["2022-10",22277,15718,22070],["2022-11",22301,25346,27653],["2022-12",33411,20690,31779],["2023-01",22290,37743,24161],["2023-02",22274,16348,21400],["2023-03",22299,20438,27288],["2023-04",22304,20249,28601],["2023-05",22294,24805,26093],["2023-06",33389,32646,26501],["2023-07",22300,21948,27682],["2023-08",22303,19179,28367],["2023-09",22313,20438,30733],["2023-10",22315,23395,31399],["2023-11",22309,23207,29984],["2023-12",33419,30254,33858],["2024-01",22289,31883,25051],["2024-02",22282,17550,23510],["2024-03",22304,19179,28749],["2024-04",22296,26190,26808],["2024-05",22298,26608,27317],["2024-06",33399,21570,29172],["2024-07",22321,21312,32992],["2024-08",22322,27800,33187],["2024-09",22304,19934,28821],["2024-10",22291,26267,25125],["2024-11",22289,27494,25455],["2024-12",33376,30947,23860],["2025-01",22254,29185,16072],["2025-02",22258,16662,17878],["2025-03",22291,25794,18724],["2025-04",22260,19809,18647],["2025-05",22266,21822,19898],["2025-06",33373,28807,23031],["2025-07",22262,29280,18964],["2025-08",22242,25787,14218],["2025-09",22234,22137,12469],["2025-10",22223,26227,9788],["2025-11",22267,4580,20268],["2025-12",33461,9857,44631]];
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var mlab = function (s) { return MON[+s.slice(5) - 1] + ' ' + s.slice(0, 4); };
+  var $ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var k = function (v) { var a = Math.abs(v); return (v < 0 ? '−$' : '$') + (a >= 1000 ? (a / 1000).toFixed(1) + 'K' : Math.round(a)); };
+  var money = function (v) { return (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US'); };
+  var kk = function (v) { return k(v).replace('.0K', 'K'); };
+  var st = { hov: null, range: 65 };
+  var CUSH = M.B / M.S; // 0.9 months
+
+  var TOP = '<div class="nav"><div class="brand"><span class="dot"></span>Tangerines</div><div class="links"><span class="on">Engine</span><span>Finding</span><span>Method</span><span>What If</span><span>Rank</span><span>Pulse</span></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 40px 12px">' +
+    '<div class="pill" style="background:#fff;border:1px solid #EADFD6"><b>#52783</b><span class="muted">· Woman, 50 · east Bohemia</span></div>' +
+    '<div class="pill" style="background:#1F1A17;color:#fff"><b>1 Customer</b>&nbsp; 2 Shock &nbsp;3 Plan</div></div>';
+  $('[data-top]').forEach(function (el) { el.outerHTML = TOP; });
+
+  // ----- shared blocks: the original's words and numbers -----
+  var HEAD = 'Saving $482 a month, on a <span class="acc">thin cushion.</span>';
+  $('[data-story]').forEach(function (el) {
+    var c = el.dataset.compact;
+    el.innerHTML = '<div style="font-size:13px;font-weight:600;color:#C4510E">Today, with no shock</div>' +
+      '<div class="big" style="font-size:' + (c ? 30 : 36) + 'px;line-height:1.1;margin-top:4px">' + HEAD + '</div>' +
+      '<div style="font-size:' + (c ? 14 : 16) + 'px;color:#55524d;margin-top:10px;line-height:1.45">Their savings would cover <b style="color:#1F1A17">0.9 months</b> of normal spending if income stopped. Similar earners keep <b style="color:#1F1A17">1.8 months</b>.</div>';
+  });
+  var KPI = [
+    { k: 'Money in', v: '$22.3K', s: 'per month', c: '#2E9E5B' },
+    { k: 'Fixed costs', v: '$4.5K', s: 'bills $4.4K · loan $0', c: '#1F1A17' },
+    { k: 'Money out', v: '$21.8K', s: 'per month', c: '#F26B1D' },
+    { k: 'Savings', v: '$20.1K', s: 'avg, last 6 mo', c: '#E4570F' },
+    { k: 'Runway', v: '120+', s: 'no shortfall', c: '#1E7A43' }
+  ];
+  $('[data-kpis]').forEach(function (el) {
+    var t = el.dataset.kpis;
+    if (t === 'tiles') el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">' + KPI.map(function (x) {
+      return '<div class="card kv" style="padding:12px 14px;border-top:3px solid ' + x.c + '"><div class="k">' + x.k + '</div><div class="v' + (x.k === 'Runway' ? ' green' : '') + '">' + x.v + '</div><div class="s">' + x.s + '</div></div>'; }).join('') + '</div>';
+    if (t === 'explain') {
+      var EX = [
+        ['in', 'Money in <b class="ltr">I</b>', '$22.3K', '#2E9E5B', ''],
+        ['fixed', 'Fixed costs <b class="ltr">F</b>', '$4.5K', '#1F1A17', ''],
+        ['out', 'Money out <b class="ltr">S</b>', '$21.8K', '#F26B1D', ''],
+        ['sav', 'Savings <b class="ltr">B</b>', '$20.1K', '#E4570F', ''],
+        ['run', 'Runway', '120+', '#1E7A43', 'Months until savings hit $0 at today\'s pace']
+      ];
+      el.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">' + EX.map(function (x, i) {
+        return '<div class="card kv" style="padding:12px 14px;border-top:3px solid ' + x[3] + '"><div class="k">' + x[1] + ' <span data-help="' + x[0] + '"' + (i >= 3 ? ' data-right="1"' : '') + '></span></div><div class="v' + (x[0] === 'run' ? ' green' : '') + '">' + x[2] + '</div></div>'; }).join('') + '</div>';
+    }
+    if (t === 'strip') el.innerHTML = '<div class="card" style="display:grid;grid-template-columns:repeat(5,1fr);padding:12px 6px">' + KPI.map(function (x, i) {
+      return '<div class="kv" style="padding:0 18px;' + (i ? 'border-left:1px solid #F0E6DE' : '') + '"><div class="k">' + x.k + '</div><div class="v' + (x.k === 'Runway' ? ' green' : '') + '">' + x.v + '</div><div class="s">' + x.s + '</div></div>'; }).join('') + '</div>';
+    if (t === 'list') el.innerHTML = KPI.map(function (x, i) {
+      return '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;' + (i ? 'border-top:1px solid #F4ECE5' : '') + '"><div><div style="font-size:13.5px;font-weight:600">' + x.k + '</div><div class="muted" style="font-size:11.5px">' + x.s + '</div></div><b style="font-size:18px' + (x.k === 'Runway' ? ';color:#1E7A43' : '') + '">' + x.v + '</b></div>'; }).join('');
+    if (t === 'equation') {
+      var box = function (k2, v, s, bg, col) { return '<div style="background:' + bg + ';color:' + (col || '#1F1A17') + ';border-radius:14px;padding:10px 14px;min-width:0"><div style="font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.75">' + k2 + '</div><div style="font-size:24px;font-weight:750;letter-spacing:-.02em">' + v + '</div><div style="font-size:11.5px;opacity:.75">' + s + '</div></div>'; };
+      var op = function (o) { return '<div style="font-size:22px;color:#F26B1D;text-align:center">' + o + '</div>'; };
+      el.innerHTML = '<div style="display:grid;grid-template-columns:1fr 22px 1.55fr 22px 1fr 22px 1fr 22px 1fr;align-items:center;gap:4px">' +
+        box('Money in', '$22.3K', 'per month', '#E8F5EC', '#1E7A43') + op('−') +
+        '<div style="background:#F1ECE7;border-radius:14px;padding:10px 14px"><div style="font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.75">Money out</div><div style="font-size:24px;font-weight:750;letter-spacing:-.02em">$21.8K</div>' +
+        '<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:5px"><i style="width:20%;background:#1F1A17"></i><i style="flex:1;background:#F26B1D"></i></div><div style="font-size:11px;margin-top:4px" class="muted"><b style="color:#1F1A17">fixed $4.5K</b> (bills $4.4K · loan $0) + flexible</div></div>' + op('=') +
+        box('Kept', '+$482', 'per month', '#FFE3CF', '#B4480C') + op('→') +
+        box('Savings', '$20.1K', 'avg, last 6 mo', '#FBF6F1') + op('→') +
+        box('Runway', '120+', 'no shortfall', '#E3F4E8', '#1E7A43') + '</div>';
+    }
+  });
+  $('[data-peers]').forEach(function (el) {
+    var rows = [['Them', CUSH, '#E4570F'], ['Similar earners', M.peer, '#8a7f78'], ['Everyone', M.all, '#C9BEB6'], ['Safety cushion', 6, '#1F1A17']];
+    el.innerHTML = '<div class="cap" style="margin-bottom:8px">Months of spending saved</div>' + rows.map(function (r) {
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="width:100px;font-size:12.5px;' + (r[0] === 'Them' ? 'font-weight:700;color:#E4570F' : '') + '">' + r[0] + '</span><div style="flex:1;height:9px;background:#F4ECE5;border-radius:5px"><div style="height:100%;width:' + (r[1] / 6 * 100) + '%;background:' + r[2] + ';border-radius:5px"></div></div><b style="width:28px;text-align:right;font-size:12.5px">' + r[1].toFixed(1) + '</b></div>'; }).join('');
+  });
+  $('[data-split]').forEach(function (el) {
+    el.innerHTML = '<div style="display:flex;height:14px;border-radius:7px;overflow:hidden"><i style="width:98%;background:#1F1A17"></i><i style="flex:1;background:#F26B1D"></i></div><div class="muted" style="font-size:11.5px;margin-top:6px;display:flex;justify-content:space-between"><span>bills $4.4K</span><span>insurance $89</span></div><div class="muted" style="font-size:11.5px;margin-top:8px">The other <b style="color:#1F1A17">$17.3K</b> a month is flexible: card, cash, transfers.</div>';
+  });
+  var TANG = '<div class="peel"><div class="juice"></div></div><div class="gloss"></div><div class="stem"></div><div class="leaf"></div><div class="num"><div><b></b><small></small></div></div>';
+  $('[data-tang]').forEach(function (t) { t.innerHTML = TANG; });
+  function tang(el, months, label) {
+    var size = +el.dataset.size, f = Math.max(0, Math.min(1, months / 6));
+    el.querySelector('.juice').style.height = (f * 100) + '%';
+    var n = el.querySelector('.num'); n.querySelector('b').textContent = months.toFixed(1); n.querySelector('b').style.fontSize = Math.round(size * .3) + 'px';
+    n.querySelector('small').innerHTML = size < 100 ? 'months' : label; n.querySelector('small').style.fontSize = Math.max(10, Math.round(size * .065)) + 'px';
+    n.style.color = f > .55 ? '#fff' : '#1F1A17';
+  }
+
+  // ----- "?" help, SEOer style: What / Read / Math / Source -----
+  // mini visuals for the popovers (all from R and M)
+  function sortedBars(vals, mid, color, hi) {
+    var v = vals.slice().sort(function (a, b) { return a - b; }), mx = Math.max.apply(null, v), W = 316, H = 56, bw = W / v.length, mi = Math.floor(v.length / 2);
+    var s = '<svg width="' + W + '" height="' + (H + 16) + '" style="display:block;margin-top:6px">';
+    v.forEach(function (x, i) { s += '<rect x="' + (i * bw + .5) + '" y="' + (H - x / mx * H) + '" width="' + Math.max(1, bw - 1) + '" height="' + (x / mx * H) + '" rx="1" fill="' + (i === mi ? '#F26B1D' : hi && hi(x) ? color : '#E5DAD1') + '"/>'; });
+    s += '<text x="' + (mi * bw) + '" y="' + (H + 13) + '" font-size="10.5" font-weight="700" fill="#E4570F" text-anchor="middle">median ' + k(mid) + '</text>';
+    s += '<text x="0" y="' + (H + 13) + '" font-size="10" fill="#9a8d84">lowest</text><text x="' + W + '" y="' + (H + 13) + '" font-size="10" fill="#9a8d84" text-anchor="end">highest</text>';
+    return s + '</svg>';
+  }
+  function stack(parts) {
+    var tot = parts.reduce(function (a, p) { return a + p[1]; }, 0);
+    return '<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0 8px">' + parts.map(function (p) { return '<i style="width:' + Math.max(.8, p[1] / tot * 100) + '%;background:' + p[2] + '"></i>'; }).join('') + '</div>' +
+      parts.map(function (p) { return '<div class="row" style="grid-template-columns:14px 1fr auto"><i style="width:10px;height:10px;border-radius:3px;background:' + p[2] + ';margin-top:4px"></i><span>' + p[0] + '</span><b>' + money(p[1]) + '</b></div>'; }).join('');
+  }
+  function monthBars(rows, avg, fmt) {
+    var mx = Math.max.apply(null, rows.map(function (r) { return r[1]; })) * 1.1, W = 316, H = 60, bw = W / rows.length;
+    var s = '<svg width="' + W + '" height="' + (H + 30) + '" style="display:block;margin-top:8px">';
+    rows.forEach(function (r, i) { var h = r[1] / mx * H; s += '<rect x="' + (i * bw + 6) + '" y="' + (H - h + 12) + '" width="' + (bw - 12) + '" height="' + h + '" rx="4" fill="' + (r[2] || '#27455C') + '"/><text x="' + (i * bw + bw / 2) + '" y="' + (H - h + 8) + '" font-size="10" font-weight="700" text-anchor="middle">' + fmt(r[1]) + '</text><text x="' + (i * bw + bw / 2) + '" y="' + (H + 26) + '" font-size="10" fill="#9a8d84" text-anchor="middle">' + r[0] + '</text>'; });
+    if (avg) { var y = H - avg / mx * H + 12; s += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#F26B1D" stroke-width="1.5" stroke-dasharray="4 4"/>'; }
+    return s + '</svg>';
+  }
+  function compare(rows) {
+    return rows.map(function (r) { return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:112px;font-size:12.5px;' + (r[3] ? 'font-weight:700;color:#E4570F' : '') + '">' + r[0] + '</span><div style="flex:1;height:10px;background:#F4ECE5;border-radius:5px"><div style="height:100%;width:' + (r[1] / 6 * 100) + '%;background:' + r[2] + ';border-radius:5px"></div></div><b style="width:30px;text-align:right;font-size:12.5px">' + r[1].toFixed(1) + '</b></div>'; }).join('');
+  }
+  function step(lines) { return '<div class="mth">' + lines.join('<br>') + '</div>'; }
+  var ins = R.map(function (r) { return r[1]; }), outs = R.map(function (r) { return r[2]; });
+  var bonus = R.filter(function (r) { return r[1] > 30000; }).length, over = R.filter(function (r) { return r[2] > r[1]; }).length;
+  var last6 = R.slice(-6);
+  function steps(list) { return list.map(function (x, i) { return '<div style="display:flex;gap:8px;margin:4px 0"><b style="flex:none;width:18px;height:18px;border-radius:50%;background:#FFE3CF;color:#B4480C;font-size:11px;display:grid;place-items:center">' + (i + 1) + '</b><span>' + x + '</span></div>'; }).join(''); }
+  function brief(term, def) { return '<div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em">Judges\' brief (TANGERINE.md)</div><div class="quote"><b>' + term + '</b><br>“' + def + '”</div>'; }
+  var HELP = {
+    cushion: { t: 'Savings cushion · 0.9 months',
+      what: 'If their pay stopped today, how long their savings would last.',
+      how: step(['B ÷ S', '= $20,056 ÷ $21,822', '= <b>0.9 months</b>']) + '<div style="margin-top:8px">Full tangerine = 6 months, the usual safety target.</div>',
+      src: '<b>Our own measure</b>, built from two of the judges\' numbers:' + brief('Buffer (B)', 'Mean of <code>avg_daily_balance</code> over the account\'s last 6 rows, sorted by month') + brief('Typical monthly spending (S)', 'Median of <code>money_out</code>') + '<div class="muted" style="font-size:12px">Cushion = B ÷ S. "People like them" = the 900 customers in the same income group.</div>',
+      ex: 'Pay stops <b>Jan 1</b> → money is gone around <b>Jan 28</b>.' + compare([['Them', CUSH, '#E4570F', 1], ['People like them', M.peer, '#8a7f78'], ['Safe', 6, '#2E9E5B']]) },
+    in: { t: 'Money in · $22.3K',
+      what: 'The money that comes into their account in a normal month. Mostly their pay.',
+      how: '<div style="margin-bottom:4px">This is <b class="ltr">I</b> in the judges\' formula.</div>' + steps(['Add up everything that came in, for each of their 65 months.', 'Line the months up, smallest to biggest.', 'Take the one in the middle: <b>$22,304</b>.']) + sortedBars(ins, M.I, '#2E9E5B', function (x) { return x > 30000; }) + '<div class="muted" style="font-size:12px">We use the middle month, not the average, so bonus months (green) don\'t make a normal month look bigger.</div>',
+      src: brief('Typical monthly money in (I)', 'Median of <code>money_in</code>') + 'Data: <code>monthly_summary.csv</code>, their 65 months (Aug 2020 – Dec 2025).',
+      ex: monthBars([['Oct 2025', 22223], ['Nov 2025', 22267], ['Dec 2025', 33461, '#2E9E5B']], M.I, k) + 'October and November are normal. December has a <b>$11K bonus</b>, which the middle-month rule leaves out.' },
+    fixed: { t: 'Fixed costs · $4.5K',
+      what: 'Bills they must pay every month, no matter what.',
+      how: '<div style="margin-bottom:4px">This is <b class="ltr">F</b> in the judges\' brief (shown, not used in runway).</div>' + steps(['Each month, add up household bills + insurance + loan payments.', 'Take the middle month, like Money in.']) + stack([['Household bills', 4367, '#1F1A17'], ['Insurance', 89, '#8a7f78'], ['Loan', 0, '#C9BEB6']]),
+      src: brief('Typical fixed costs (F)', 'Median of <code>household_bills + insurance + loan_payments</code> (shown in part 1, not used in runway)') + 'Data: <code>monthly_summary.csv</code>.',
+      ex: 'Out of every <b>$100</b> they spend, about <b>$20</b> is fixed bills. The other $80 they could cut in a crisis.' + stack([['Fixed (can\'t cut)', 4456, '#1F1A17'], ['Flexible (can cut)', 17366, '#F26B1D']]) },
+    out: { t: 'Money out · $21.8K',
+      what: 'Everything that leaves their account in a normal month, bills included.',
+      how: '<div style="margin-bottom:4px">This is <b class="ltr">S</b> in the judges\' formula.</div>' + steps(['Add up everything that went out, for each of their 65 months.', 'Line them up, smallest to biggest.', 'Take the one in the middle: <b>$21,822</b>.']) + sortedBars(outs, M.S, '#C62828', function (x) { return x > 22304; }) + '<div class="muted" style="font-size:12px">Red = months they spent more than they earned.</div>',
+      src: brief('Typical monthly spending (S)', 'Median of <code>money_out</code>') + 'Data: <code>monthly_summary.csv</code>, their 65 months.',
+      ex: stack([['Fixed bills', 4456, '#1F1A17'], ['Everything else (mostly cash)', 17366, '#F26B1D']]) + '<div style="margin-top:6px">In <b>Dec 2020</b> they spent <b>$65.7K</b> in one month. That one-off sits at the far right of the line-up, so it doesn\'t change the middle.</div>' },
+    sav: { t: 'Savings · $20.1K',
+      what: 'The money in their account they could use in an emergency.',
+      how: '<div style="margin-bottom:4px">This is <b class="ltr">B</b> (Buffer) in the judges\' formula.</div>' + steps(['The bank records their balance at the end of every day.', 'Each month gets an average of those days.', 'Average the last 6 months.']) + step(['(' + last6.map(function (r) { return k(r[3]).replace('$', ''); }).join(' + ') + ') ÷ 6', '= <b>$20,056</b>']),
+      src: brief('Buffer (B)', 'Mean of <code>avg_daily_balance</code> over the account\'s last 6 rows, sorted by month') + 'Data: <code>monthly_summary.csv</code>, Jul – Dec 2025. <code>avg_daily_balance</code> = average end-of-day balance in the month.',
+      ex: monthBars(last6.map(function (r) { return [MON[+r[0].slice(5) - 1], r[3]]; }), M.B, k) + 'December looks rich (<b>$44.6K</b>) only because the bonus just landed. In October they had <b>$9.8K</b>. The average is the fair picture.' },
+    run: { t: 'Runway · 120+',
+      what: 'How many months until their money runs out, if they keep living like today.',
+      how: '<div style="margin-bottom:4px">Uses <b class="ltr">B</b> <b class="ltr">S</b> <b class="ltr">I</b></div>' + steps(['Money in − money out = what\'s left each month.', 'If something is left, the money never runs out: <b>120+</b> (the cap).', 'If they\'re short, savings ÷ the shortfall = months left.']) + step(['I − S = $22,304 − $21,822 = <b style="color:#1E7A43">+$482</b>', 'gap ≤ 0 → <b>no shortfall (120+)</b>']),
+      src: '<div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em">Judges\' brief (TANGERINE.md)</div><div class="quote"><b>Runway</b> (months) = buffer left after one-off costs ÷ monthly shortfall<pre>buffer_left = B - one_off_costs\ngap = spending - income\nif buffer_left &lt;= 0: runway = 0\nelif gap &lt;= 0: runway = "no shortfall (120+)"\nelse: runway = min(buffer_left / gap, 120)</pre></div>',
+      ex: 'If they <b>lose their job</b>, EI pays 55% of their pay:' + step(['$12,267 in − $21,822 out = <b style="color:#C62828">−$9,555</b> a month', '$20,056 ÷ $9,555 = <b style="color:#C62828">2.1 months</b>']) + '<div style="margin-top:6px">That\'s the next screen.</div>' },
+    io: { t: 'Money in vs money out',
+      what: 'Each month, how much came in (green) and how much went out (orange).',
+      how: steps(['For each month, add up all money in and all money out.', 'One point per month, 65 months.', 'Orange above green = they spent more than they earned.']),
+      src: 'Data: <code>monthly_summary.csv</code>, columns <code>money_in</code> and <code>money_out</code>, one row per month, Aug 2020 – Dec 2025.',
+      ex: monthBars([['Oct 2021 in', 22307, '#2E9E5B'], ['Oct 2021 out', 56907, '#C62828']], null, k) + 'Their worst month: <b style="color:#C62828">$34.6K</b> more went out than came in. It happened in <b>' + over + ' of 65</b> months.' }
+  };
+  function helpHTML(key, right) {
+    var h = HELP[key]; if (!h) return '';
+    var tabs = ['What', 'How', 'Source', 'Example'], panes = [h.what, h.how, h.src, h.ex];
+    return '<span class="qh"><i>?</i><div class="pop' + (right ? ' right' : '') + '"><div class="ph"><span>?</span>' + h.t + '</div>' +
+      '<div class="tabs">' + tabs.map(function (x, i) { return '<b data-tab="' + i + '"' + (i ? '' : ' class="on"') + '>' + x + '</b>'; }).join('') + '</div>' +
+      panes.map(function (p, i) { return '<div class="pane' + (i ? '' : ' on') + '"' + (i ? '' : ' style="font-size:14px"') + '>' + p + '</div>'; }).join('') + '</div></span>';
+  }
+  function wireHelp() {
+    $('[data-help]').forEach(function (el) { if (el._h) return; el._h = 1; el.outerHTML = helpHTML(el.dataset.help, el.dataset.right); });
+    $('.qh').forEach(function (q) {
+      if (q._w) return; q._w = 1;
+      q.querySelector('i').onclick = function (e) { e.stopPropagation(); var was = q.classList.contains('open'); $('.qh.open').forEach(function (o) { o.classList.remove('open'); }); q.classList.toggle('open', !was); };
+      q.querySelector('.pop').onclick = function (e) { e.stopPropagation(); };
+      $('.tabs b', q).forEach(function (b) { b.onmouseenter = b.onclick = function () { $('.tabs b', q).forEach(function (x) { x.classList.toggle('on', x === b); }); $('.pane', q).forEach(function (p, j) { p.classList.toggle('on', j === +b.dataset.tab); }); }; });
+    });
+  }
+  document.addEventListener('click', function () { $('.qh.open').forEach(function (o) { o.classList.remove('open'); }); });
+
+  // ----- charts (shared hover month) -----
+  function rows() { return R.slice(-st.range); }
+  function axisX(s, rs, X, h) {
+    if (rs.length <= 13) rs.forEach(function (r, i) { s.push('<text x="' + X(i) + '" y="' + (h - 4) + '" font-size="10.5" fill="#9a8d84" text-anchor="middle">' + MON[+r[0].slice(5) - 1] + '</text>'); });
+    else rs.forEach(function (r, i) { if (r[0].slice(5) === '01') s.push('<text x="' + X(i) + '" y="' + (h - 4) + '" font-size="10.5" fill="#9a8d84" text-anchor="middle">' + r[0].slice(0, 4) + '</text>'); });
+  }
+  function grid(s, ticks, Y, w) { ticks.forEach(function (t) { s.push('<line x1="40" x2="' + w + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="#F1EAE4"/><text x="34" y="' + (Y(t) + 4) + '" font-size="10.5" fill="#9a8d84" text-anchor="end">' + kk(t) + '</text>'); }); }
+  function hoverLine(s, X, h, rs) { var i = st.hov; if (i === null || i >= rs.length) return; s.push('<line x1="' + X(i) + '" x2="' + X(i) + '" y1="4" y2="' + (h - 18) + '" stroke="#1F1A17" stroke-dasharray="3 4"/>'); }
+  function hookHover(el, n, X0, W) {
+    el.onmousemove = function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * el.clientWidth; var i = Math.max(0, Math.min(n - 1, Math.round((x - X0) / W * (n - 1)))); if (i !== st.hov) { st.hov = i; render(); } };
+    el.onmouseleave = function () { st.hov = null; render(); };
+  }
+  function io(el) {
+    var w = el.clientWidth, h = +el.dataset.h, rs = rows(), n = rs.length, mx = Math.max.apply(null, rs.map(function (r) { return Math.max(r[1], r[2]); })) * 1.08;
+    var X = function (i) { return 44 + (w - 50) * (n === 1 ? 0 : i / (n - 1)); }, Y = function (v) { return 6 + (h - 26) * (1 - v / mx); }, s = ['<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">'];
+    grid(s, [20000, 40000, 60000].filter(function (t) { return t < mx; }), Y, w);
+    if (el.dataset.style === 'lines') {
+      [[1, '#2E9E5B'], [2, '#F26B1D']].forEach(function (c) { s.push('<polyline points="' + rs.map(function (r, i) { return X(i).toFixed(1) + ',' + Y(r[c[0]]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + c[1] + '" stroke-width="2" stroke-linejoin="round"/>'); });
+    } else {
+      var bw = (w - 50) / n * .38;
+      rs.forEach(function (r, i) {
+        var op = st.hov === null || st.hov === i ? 1 : .45;
+        s.push('<rect x="' + (X(i) - bw) + '" y="' + Y(r[1]) + '" width="' + bw + '" height="' + (Y(0) - Y(r[1])) + '" rx="' + Math.min(3, bw / 2) + '" fill="#2E9E5B" opacity="' + op + '"/>');
+        s.push('<rect x="' + X(i) + '" y="' + Y(r[2]) + '" width="' + bw + '" height="' + (Y(0) - Y(r[2])) + '" rx="' + Math.min(3, bw / 2) + '" fill="' + (r[2] > r[1] ? '#C62828' : '#1F1A17') + '" opacity="' + op + '"/>');
+      });
+    }
+    hoverLine(s, X, h, rs); axisX(s, rs, X, h);
+    el.innerHTML = s.join('') + '</svg>'; hookHover(el, n, 44, w - 50);
+  }
+  function sav(el) {
+    var w = el.clientWidth, h = +el.dataset.h, rs = rows(), n = rs.length, mx = Math.max.apply(null, rs.map(function (r) { return r[3]; }).concat(M.B)) * 1.1;
+    var X = function (i) { return 44 + (w - 50) * (n === 1 ? 0 : i / (n - 1)); }, Y = function (v) { return 6 + (h - 26) * (1 - v / mx); }, s = ['<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">'];
+    grid(s, [10000, 20000, 30000, 40000, 50000].filter(function (t) { return t < mx; }), Y, w);
+    s.push('<rect x="' + X(n - 6) + '" y="6" width="' + (X(n - 1) - X(n - 6)) + '" height="' + (h - 26) + '" fill="#F26B1D" opacity=".08"/>');
+    var pts = rs.map(function (r, i) { return X(i).toFixed(1) + ',' + Y(r[3]).toFixed(1); }).join(' ');
+    s.push('<polygon points="' + X(0) + ',' + Y(0) + ' ' + pts + ' ' + X(n - 1) + ',' + Y(0) + '" fill="#27455C" opacity=".08"/><polyline points="' + pts + '" fill="none" stroke="#27455C" stroke-width="2" stroke-linejoin="round"/>');
+    s.push('<line x1="40" x2="' + w + '" y1="' + Y(M.B) + '" y2="' + Y(M.B) + '" stroke="#F26B1D" stroke-width="1.5" stroke-dasharray="5 5"/>');
+    hoverLine(s, X, h, rs); axisX(s, rs, X, h);
+    if (st.hov !== null && st.hov < n) s.push('<circle cx="' + X(st.hov) + '" cy="' + Y(rs[st.hov][3]) + '" r="5" fill="#fff" stroke="#27455C" stroke-width="2.5"/>');
+    el.innerHTML = s.join('') + '</svg>'; hookHover(el, n, 44, w - 50);
+  }
+  function combo(el) {
+    var w = el.clientWidth, h = +el.dataset.h, rs = R, n = rs.length, mx = 66000;
+    var X = function (i) { return 44 + (w - 50) * i / (n - 1); }, Y = function (v) { return 6 + (h - 26) * (1 - v / mx); }, s = ['<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">'];
+    grid(s, [20000, 40000, 60000], Y, w);
+    var pts = rs.map(function (r, i) { return X(i).toFixed(1) + ',' + Y(r[3]).toFixed(1); }).join(' ');
+    s.push('<polygon points="' + X(0) + ',' + Y(0) + ' ' + pts + ' ' + X(n - 1) + ',' + Y(0) + '" fill="#F26B1D" opacity=".18"/><polyline points="' + pts + '" fill="none" stroke="#F26B1D" stroke-width="2"/>');
+    var bw = (w - 50) / n * .36;
+    rs.forEach(function (r, i) {
+      var op = st.hov === null || st.hov === i ? .85 : .35;
+      s.push('<rect x="' + (X(i) - bw) + '" y="' + Y(r[1]) + '" width="' + bw + '" height="' + (Y(0) - Y(r[1])) + '" rx="1.5" fill="#2E9E5B" opacity="' + op + '"/>');
+      s.push('<rect x="' + X(i) + '" y="' + Y(r[2]) + '" width="' + bw + '" height="' + (Y(0) - Y(r[2])) + '" rx="1.5" fill="' + (r[2] > r[1] ? '#C62828' : '#1F1A17') + '" opacity="' + op + '"/>');
+    });
+    s.push('<line x1="40" x2="' + w + '" y1="' + Y(M.B) + '" y2="' + Y(M.B) + '" stroke="#E4570F" stroke-dasharray="5 5"/><text x="' + (w - 4) + '" y="' + (Y(M.B) - 5) + '" font-size="11" font-weight="600" fill="#E4570F" text-anchor="end">savings $20,056 (avg, last 6 mo)</text>');
+    hoverLine(s, X, h, rs); axisX(s, rs, X, h);
+    el.innerHTML = s.join('') + '</svg>'; hookHover(el, n, 44, w - 50);
+  }
+  function timeline(el) {
+    var w = el.clientWidth, h = +el.dataset.h, rs = R, n = rs.length, top = h * .6, mx = 55000, nmx = 45000;
+    var X = function (i) { return 44 + (w - 60) * i / (n - 1); }, Y = function (v) { return 8 + (top - 8) * (1 - v / mx); };
+    var NB = function (v) { return top + 30 + (h - top - 52) * (.5 - v / (2 * nmx)); }, s = ['<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">'];
+    grid(s, [20000, 40000], Y, w);
+    s.push('<rect x="' + X(n - 6) + '" y="8" width="' + (X(n - 1) - X(n - 6)) + '" height="' + (top - 8) + '" fill="#F26B1D" opacity=".08"/>');
+    var pts = rs.map(function (r, i) { return X(i).toFixed(1) + ',' + Y(r[3]).toFixed(1); }).join(' ');
+    s.push('<polygon points="' + X(0) + ',' + Y(0) + ' ' + pts + ' ' + X(n - 1) + ',' + Y(0) + '" fill="#F26B1D" opacity=".16"/><polyline points="' + pts + '" fill="none" stroke="#F26B1D" stroke-width="3" stroke-linejoin="round"/>');
+    s.push('<line x1="40" x2="' + w + '" y1="' + Y(M.B) + '" y2="' + Y(M.B) + '" stroke="#E4570F" stroke-dasharray="5 5"/><text x="' + X(n - 7) + '" y="' + (Y(M.B) - 6) + '" font-size="11.5" font-weight="650" fill="#E4570F" text-anchor="end">savings $20,056 (avg, last 6 mo)</text>');
+    s.push('<text x="40" y="' + (top + 18) + '" font-size="11" fill="#9a8d84">Each month: money in − money out</text><line x1="40" x2="' + w + '" y1="' + NB(0) + '" y2="' + NB(0) + '" stroke="#E9DFD7"/>');
+    var bw = (w - 60) / n * .7;
+    rs.forEach(function (r, i) { var v = r[1] - r[2], c = Math.max(-nmx, Math.min(nmx, v)); s.push('<rect x="' + (X(i) - bw / 2) + '" y="' + Math.min(NB(0), NB(c)) + '" width="' + bw + '" height="' + Math.abs(NB(c) - NB(0)) + '" rx="1.5" fill="' + (v >= 0 ? '#2E9E5B' : '#C62828') + '" opacity="' + (st.hov === null || st.hov === i ? 1 : .4) + '"/>'); });
+    var worst = 0; rs.forEach(function (r, i) { if (r[1] - r[2] < rs[worst][1] - rs[worst][2]) worst = i; });
+    var low = 41; rs.forEach(function (r, i) { if (i > 40 && r[3] < rs[low][3]) low = i; });
+    var ann = function (i, txt, y, col) { var left = X(i) > w - 260; s.push('<circle cx="' + X(i) + '" cy="' + y + '" r="4" fill="' + col + '"/><text x="' + (X(i) + (left ? -8 : 8)) + '" y="' + (y + 4) + '" font-size="11.5" font-weight="650" fill="' + col + '" text-anchor="' + (left ? 'end' : 'start') + '">' + txt + '</text>'); };
+    ann(worst, 'Biggest overspend: ' + mlab(rs[worst][0]) + ', ' + k(rs[worst][1] - rs[worst][2]), NB(Math.max(-nmx, rs[worst][1] - rs[worst][2])) - 6, '#C62828');
+    ann(low, 'Low point: ' + k(rs[low][3]) + ' in ' + mlab(rs[low][0]), Y(rs[low][3]) + 14, '#1F1A17');
+    hoverLine(s, X, h, rs);
+    rs.forEach(function (r, i) { if (r[0].slice(5) === '01') s.push('<text x="' + X(i) + '" y="' + (h - 4) + '" font-size="10.5" fill="#9a8d84" text-anchor="middle">' + r[0].slice(0, 4) + '</text>'); });
+    if (st.hov !== null) {
+      var r = rs[st.hov], net = r[1] - r[2], bx = Math.min(w - 230, X(st.hov) + 10);
+      s.push('<g><rect x="' + bx + '" y="10" width="220" height="74" rx="10" fill="#1F1A17"/><text x="' + (bx + 12) + '" y="30" font-size="12.5" font-weight="700" fill="#fff">' + mlab(r[0]) + '</text><text x="' + (bx + 12) + '" y="50" font-size="12" fill="#d9cdc5">in ' + k(r[1]) + ' · out ' + k(r[2]) + '</text><text x="' + (bx + 12) + '" y="70" font-size="12" fill="' + (net >= 0 ? '#7DDB9C' : '#FF8A8A') + '">' + (net >= 0 ? 'kept +' : 'spent ') + k(Math.abs(net)) + (net >= 0 ? '' : ' more') + ' · savings ' + k(r[3]) + '</text></g>');
+    }
+    el.innerHTML = s.join('') + '</svg>'; hookHover(el, n, 44, w - 60);
+  }
+  function mini(el) {
+    var w = el.clientWidth, h = el.clientHeight - 14, f = el.dataset.f, rs = R.slice(-24), v = rs.map(function (r) { return f === 'in' ? r[1] : f === 'out' ? r[2] : r[3]; });
+    var mx = Math.max.apply(null, v.concat(f === 'bal' ? M.B : 0)) * 1.05, bw = w / v.length, s = '<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">';
+    if (f === 'bal') {
+      var pts = v.map(function (x, i) { return (i * w / (v.length - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1); }).join(' ');
+      s += '<polygon points="0,' + h + ' ' + pts + ' ' + w + ',' + h + '" fill="#F26B1D" opacity=".15"/><polyline points="' + pts + '" fill="none" stroke="#F26B1D" stroke-width="2"/><line x1="0" x2="' + w + '" y1="' + (h - M.B / mx * h) + '" y2="' + (h - M.B / mx * h) + '" stroke="#E4570F" stroke-dasharray="4 4"/>';
+    } else v.forEach(function (x, i) { s += '<rect x="' + (i * bw + 1) + '" y="' + (h - x / mx * h) + '" width="' + (bw - 2) + '" height="' + (x / mx * h) + '" rx="1.5" fill="' + (f === 'in' ? '#2E9E5B' : rs[i][2] > rs[i][1] ? '#C62828' : '#1F1A17') + '"/>'; });
+    el.innerHTML = s + '</svg><div class="muted" style="font-size:10.5px;margin-top:2px">last 24 months</div>';
+  }
+
+  // ----- render -----
+  function render() {
+    var scr = $('.scr.active')[0]; if (!scr || scr.dataset.v === '0') return;
+    var hv = st.hov, rs = scr.querySelector('.timeline,.combo') ? R : rows(), on = hv !== null && hv < rs.length;
+    var txt = !on ? 'Hover a chart to see any month' : '<b style="color:#1F1A17">' + mlab(rs[hv][0]) + '</b> · in ' + k(rs[hv][1]) + ' · out ' + k(rs[hv][2]) + ' · ' + (rs[hv][1] >= rs[hv][2] ? '<span class="green">kept +' + k(rs[hv][1] - rs[hv][2]) + '</span>' : '<span class="red">spent ' + k(rs[hv][2] - rs[hv][1]) + ' more</span>') + ' · savings ' + k(rs[hv][3]);
+    $('[data-k=hov]', scr).forEach(function (el) { el.innerHTML = txt; });
+    $('[data-tang]', scr).forEach(function (el) { tang(el, on ? rs[hv][3] / M.S : CUSH, on ? 'months saved<br>in ' + mlab(rs[hv][0]) : 'months of spending<br>saved'); });
+    $('.io', scr).forEach(io); $('.sav', scr).forEach(sav); $('.combo', scr).forEach(combo); $('.timeline', scr).forEach(timeline); $('.mini', scr).forEach(mini);
+    $('[data-range] span', scr).forEach(function (s) { s.classList.toggle('on', +s.dataset.r === st.range); });
+  }
+  wireHelp();
+  $('[data-range] span').forEach(function (s) { s.onclick = function () { st.range = +s.dataset.r; st.hov = null; render(); }; });
+  $('[data-go]').forEach(function (b) { b.onclick = function () { var t = document.getElementById('toast'); t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 1600); }; });
+
+  // ----- switcher -----
+  var scrs = $('.scr'), btns = $('#sw button[data-i]'), cur = 1;
+  function fit() {
+    var TOPH = 46, s = Math.min(window.innerWidth / 1280, (window.innerHeight - TOPH) / 800), scr = scrs[cur];
+    scr.style.transform = 'scale(' + s + ')';
+    scr.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px';
+    scr.style.top = (TOPH + (window.innerHeight - TOPH - 800 * s) / 2) + 'px';
+  }
+  function show(i) {
+    cur = (i + scrs.length) % scrs.length; st.hov = null; if (cur !== 5) st.range = 65;
+    scrs.forEach(function (s, j) { s.classList.toggle('active', j === cur); });
+    btns.forEach(function (b, j) { b.classList.toggle('on', j === cur); });
+    fit(); render();
+    if (window.brainstorm) window.brainstorm.send({ type: 'view', choice: scrs[cur].dataset.v });
+  }
+  btns.forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key >= '0' && e.key <= '5') show(+e.key);
+  });
+  window.addEventListener('resize', fit);
+  show(1);
+})();
+</script>
+</body></html>

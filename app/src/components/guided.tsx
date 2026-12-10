@@ -1,26 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { formatRunway, NO_SHOCK, scenario, type Metrics, type Mode } from "@/lib/engine";
+import { formatRunway } from "@/lib/engine";
 import { shockLabel } from "@/lib/shocks";
-import type { MonthRow } from "@/lib/data";
-import { BalanceChart, InOutChart } from "./charts";
 
 /* ------------------------------------------------------------------ helpers */
 
-export interface Peers {
-  fifth: string;
-  bufferMonthsPctile: number;
-  fifthMedianBufferMonths: number;
-}
 
-const k = (x: number) => {
-  const a = Math.abs(x);
-  const s = a >= 1000 ? `$${(a / 1000).toFixed(a >= 100000 ? 0 : 1)}K` : `$${Math.round(a)}`;
-  return x < 0 ? `−${s}` : s;
-};
 const months = (r: number | null) => (r === null ? "120+" : formatRunway(r));
 
 const GOAL_MONTHS = 6;
@@ -166,95 +154,11 @@ export function SheetButton({ label, icon, title, children, wide }: { label: str
   );
 }
 
-function Kpi({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="text-center">
-      <div className="text-xs font-medium tracking-wide text-muted uppercase">{label}</div>
-      <div className="tnum mt-1 text-2xl font-semibold tracking-tight">{value}</div>
-      {sub && <div className="text-xs text-muted">{sub}</div>}
-    </div>
-  );
-}
 
-function NextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className="btn btn-primary group gap-2 rounded-full px-6 py-3 text-sm"
-    >
-      {children}
-      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-    </button>
-  );
-}
 
 /* ------------------------------------------------------------------ step 1 */
 
-export function StepCustomer({ m, rows, peers, mode, onNext }: { m: Metrics; rows: MonthRow[]; peers: Peers | null; mode: Mode; onNext: () => void }) {
-  const base = scenario(m, NO_SHOCK, mode);
-  const bufMonths = m.S > 0 ? m.B / m.S : 0;
-  const surplus = m.I - m.S;
-  const headline =
-    base.runway === 0
-      ? "Already out of savings."
-      : base.runway === null
-        ? surplus > 0
-          ? bufMonths < 3
-            ? `Saving ${k(surplus)} a month, on a thin cushion.`
-            : `Saving ${k(surplus)} a month.`
-          : "Breaking even every month."
-        : `Spending ${k(base.gap)} more than they earn, every month.`;
-  const story =
-    base.runway === null
-      ? `Their savings would cover ${bufMonths.toFixed(1)} months of normal spending if income stopped.`
-      : `At this pace their ${k(m.B)} of savings lasts ${months(base.runway)} months.`;
-
-  return (
-    <div className="space-y-4">
-      <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
-        <div className="mx-auto">
-          <RunwayRing
-            runway={Math.round(bufMonths * 10) / 10}
-            size={180}
-            label="months of spending saved"
-          />
-        </div>
-        <div>
-          <div className="text-sm font-medium text-accent-ink">Today, with no shock</div>
-          <h2 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{headline}</h2>
-          <p className="mt-3 text-lg text-ink-2">{story}</p>
-          {peers && (
-            <p className="mt-2 text-ink-2">
-              Similar earners keep <b className="text-ink">{peers.fifthMedianBufferMonths.toFixed(1)} months</b> of spending saved.
-            </p>
-          )}
-          <div className="mt-5 grid grid-cols-3 gap-4 rounded-2xl border border-line bg-surface/70 px-4 py-4 sm:grid-cols-5">
-            <Kpi label="Money in" value={k(m.I)} sub="per month" />
-            <Kpi label="Fixed costs" value={k(m.F)} sub={`bills ${k(m.H)} · loan ${k(m.P)}`} />
-            <Kpi label="Money out" value={k(m.S)} sub="per month" />
-            <Kpi label="Savings" value={k(m.B)} sub="avg, last 6 mo" />
-            <Kpi
-              label="Runway"
-              value={base.runway === null ? "120+" : `${months(base.runway)} mo`}
-              sub={base.runway === null ? "no shortfall" : "at this pace"}
-            />
-          </div>
-          <div className="mt-5">
-            <NextButton onClick={onNext}>Hit them with a shock</NextButton>
-          </div>
-        </div>
-      </div>
-      {rows.length > 0 ? (
-        <div className="grid gap-5 rounded-3xl border border-line bg-surface p-5 shadow-sm md:grid-cols-2">
-          <InOutChart rows={rows} />
-          <BalanceChart rows={rows} buffer={m.B} />
-        </div>
-      ) : (
-        <div className="h-56 animate-pulse rounded-3xl bg-surface" />
-      )}
-    </div>
-  );
-}
+export { StepCustomer, type Peers } from "./customer/StepCustomer";
 
 /* ------------------------------------------------------------------ step 2 */
 

@@ -79,6 +79,7 @@ export function Engine() {
       fifth: FIFTHS[f],
       bufferMonthsPctile: buf.length ? buf.filter((x) => x < mine).length / buf.length : 0,
       fifthMedianBufferMonths: buf[Math.floor(buf.length / 2)] ?? 0,
+      n: buf.length,
     };
   }, [m, sortedI, all]);
 
