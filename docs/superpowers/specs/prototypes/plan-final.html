@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Plan · 5 options</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#FBF6F1; }
+  * { box-sizing:border-box; }
+  .scr { width:1280px; height:800px; transform-origin:0 0; position:absolute; font-family:Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif; color:#1F1A17; display:none; overflow:hidden; background:linear-gradient(180deg,#FFF8F2,#FBF6F1); }
+  .scr.active { display:block; }
+  .nav { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 40px; font-size:14px; }
+  .brand { display:flex; gap:8px; align-items:center; font-weight:650; }
+  .dot { width:18px; height:18px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #FFB067, #F26B1D 60%, #D9540B); }
+  .links span { margin-left:22px; color:#7a6f68; }
+  .links .on { color:#1F1A17; font-weight:600; }
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 12px; font-size:13px; }
+  .muted { color:#8a7f78; }
+  .big { font-weight:750; letter-spacing:-0.03em; }
+  .cap { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#8a7f78; }
+  .chip { border:1px solid #EADFD6; background:#fff; border-radius:12px; padding:9px 12px; font-size:13.5px; display:flex; gap:8px; align-items:center; cursor:pointer; user-select:none; transition:.12s; }
+  .chip:hover { border-color:#F26B1D; }
+  .chip.on { background:#F26B1D; border-color:#F26B1D; color:#fff; font-weight:600; box-shadow:0 6px 16px #F26B1D40; }
+  .ico { width:22px; height:22px; border-radius:7px; background:#FFF0E5; display:inline-grid; place-items:center; font-size:12px; }
+  .chip.on .ico { background:#ffffff33; }
+  .sl { margin:0 0 14px; }
+  .sl .row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
+  .sl .row b { font-weight:650; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:6px; margin:6px 0; cursor:pointer;
+    background:linear-gradient(#F26B1D,#F26B1D) 0/var(--p,0%) 100% no-repeat, #EFE6DF; outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid #F26B1D; box-shadow:0 2px 6px #0003; }
+  input[type=range]::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid #F26B1D; }
+  .card { background:#fff; border-radius:20px; border:1px solid #F0E6DE; }
+  .cta { background:#F26B1D; color:#fff; border-radius:999px; padding:12px 22px; font-weight:650; font-size:15px; display:inline-block; box-shadow:0 8px 20px #F26B1D40; cursor:pointer; border:0; font-family:inherit; }
+  .cta:hover { background:#E4570F; }
+  .ghost { background:#fff; color:#1F1A17; border:1px solid #EADFD6; border-radius:999px; padding:8px 14px; font:600 13px inherit; cursor:pointer; }
+  .ghost:hover { border-color:#F26B1D; }
+  .kpi .k { font-size:11.5px; color:#8a7f78; text-transform:uppercase; letter-spacing:.06em; }
+  .kpi .v { font-size:24px; font-weight:720; letter-spacing:-0.02em; margin-top:2px; }
+  .red { color:#D93B3B; } .green { color:#2E9E5B; }
+  .twist { border:1px solid #EADFD6; background:#fff; border-radius:999px; padding:0 6px 0 14px; display:flex; align-items:center; gap:8px; font-size:13.5px; }
+  .twist input { border:0; outline:0; flex:1; font:inherit; background:transparent; color:inherit; padding:8px 0; }
+  .twist button { border:0; background:#F26B1D; color:#fff; border-radius:999px; padding:5px 12px; font:600 12.5px inherit; cursor:pointer; }
+  .toggle { cursor:pointer; user-select:none; border:1px solid #EADFD6; background:#fff; }
+  .toggle.on { background:#1F1A17; color:#fff; border-color:#1F1A17; }
+  .mathlink { font-size:13px; color:#C4510E; cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+  .t { transition:all .4s cubic-bezier(.2,.8,.2,1); }
+  .seg { display:inline-flex; background:#F4ECE5; border-radius:999px; padding:3px; }
+  .seg span { padding:6px 14px; border-radius:999px; font-size:13px; cursor:pointer; color:#6b605a; }
+  .seg span.on { background:#fff; color:#1F1A17; font-weight:600; box-shadow:0 1px 4px #0001; }
+  /* tangerine */
+  .tang { position:relative; }
+  .tang .peel { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 38% 30%, #FFF3EA, #FBDCC6 70%, #F5C9AC); box-shadow:inset 0 -6px 18px #E4570F22, 0 14px 40px #F26B1D26; }
+  .tang .juice { position:absolute; left:0; right:0; bottom:0; background:radial-gradient(circle at 38% 0%, #FFB067, #F26B1D 55%, #C94A0A); transition:height .6s cubic-bezier(.2,.8,.2,1); }
+  .tang .juice::before { content:""; position:absolute; left:-10%; right:-10%; top:-6px; height:12px; border-radius:50%; background:#FF9A55; opacity:.9; }
+  .tang .gloss { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 32% 24%, #ffffffaa, #ffffff00 34%); pointer-events:none; }
+  .tang .leaf { position:absolute; left:52%; top:-7%; width:22%; height:22%; background:linear-gradient(135deg,#6CC070,#2F8A3E); border-radius:0 100% 0 100%; transform:rotate(-18deg); }
+  .tang .stem { position:absolute; left:48%; top:-3%; width:5%; height:8%; background:#5B3A1E; border-radius:3px; }
+  .tang .num { position:absolute; inset:0; display:grid; place-items:center; text-align:center; pointer-events:none; }
+  .tang .num b { display:block; font-weight:800; letter-spacing:-0.04em; line-height:1; }
+  .tang .num small { display:block; font-size:12px; opacity:.85; margin-top:2px; }
+  /* switcher */
+  #sw { position:fixed; top:0; left:0; right:0; height:46px; z-index:50; display:flex; gap:4px; align-items:center; justify-content:center; background:#1F1A17; color:#fff; padding:5px; font:500 13px Inter,system-ui,sans-serif; }
+  #sw button { all:unset; cursor:pointer; padding:6px 12px; border-radius:999px; color:#d9cdc5; white-space:nowrap; }
+  #sw button:hover { color:#fff; background:#ffffff14; }
+  #sw button.on { background:#F26B1D; color:#fff; font-weight:650; }
+  #sw .sep { width:1px; height:18px; background:#ffffff26; margin:0 4px; }
+  #sw #pick { background:#fff; color:#1F1A17; font-weight:650; }
+  #sw #pick.done { background:#2E9E5B; color:#fff; }
+  #modal { position:fixed; inset:0; background:#0007; z-index:60; display:none; place-items:center; font-family:Inter,system-ui,sans-serif; }
+  #modal.open { display:grid; }
+  #modal .box { background:#fff; border-radius:20px; padding:28px 32px; width:560px; color:#1F1A17; box-shadow:0 30px 80px #0006; }
+  #modal code { display:block; background:#F7F1EC; border-radius:10px; padding:12px 14px; font-size:15px; margin:14px 0; line-height:1.6; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:#1F1A17; color:#fff; padding:10px 18px; border-radius:999px; font:500 14px Inter,system-ui,sans-serif; z-index:70; transition:.3s; }
+  #toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* ---------- empty / debt effects ---------- */
+  .tang .body { position:absolute; inset:0; transition:transform .7s cubic-bezier(.2,.8,.2,1), filter .7s; }
+  .tang .leaf, .tang .stem { transition:transform .8s cubic-bezier(.2,.8,.2,1), background .8s, opacity .6s; transform-origin:0% 100%; }
+  .tang svg.fx { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .tang .wrinkles { opacity:0; transition:opacity .8s; } .tang .wrinkles path { fill:none; stroke:#5a3a1a; stroke-width:2; stroke-linecap:round; }
+  .tang .crack path { fill:none; stroke:#3a1f10; stroke-width:2.6; stroke-linejoin:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .6s ease-in; }
+  .tang .face { opacity:0; transition:opacity .4s; } .tang .face path { fill:none; stroke:#4a2a12; stroke-width:3.2; stroke-linecap:round; }
+  .tang .face .tear { fill:#6FB6F2; opacity:0; }
+  .tang .debt { position:absolute; left:0; right:0; bottom:0; height:calc(var(--debt,0) * 100%); background:linear-gradient(#F05A5E,#A51D22); opacity:0; transition:height .5s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+  .tang .debt::before { content:""; position:absolute; left:-10%; right:-10%; top:-5px; height:10px; border-radius:50%; background:#F47478; }
+  .tang .debt i { position:absolute; bottom:6%; width:7px; height:7px; border-radius:50%; background:#ffffff70; animation:bub 1.8s infinite ease-in; }
+  .tang .debt i:nth-child(1){left:25%;animation-delay:0s} .tang .debt i:nth-child(2){left:45%;animation-delay:.5s;width:5px;height:5px} .tang .debt i:nth-child(3){left:62%;animation-delay:1s} .tang .debt i:nth-child(4){left:75%;animation-delay:1.4s;width:4px;height:4px}
+  @keyframes bub { 0%{transform:translateY(0);opacity:0} 20%{opacity:.8} 100%{transform:translateY(-70px);opacity:0} }
+  .tang .drips { position:absolute; left:0; right:0; bottom:2%; height:0; }
+  .tang .drips i { position:absolute; width:8px; height:11px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; background:#D93B3B; opacity:0; }
+  .tang .drips i:nth-child(1){left:38%} .tang .drips i:nth-child(2){left:52%} .tang .drips i:nth-child(3){left:63%}
+  @keyframes drip { 0%{transform:translateY(-4px) scale(.3);opacity:0} 18%{opacity:1;transform:translateY(0) scale(1)} 100%{transform:translateY(46px) scale(.8);opacity:0} }
+  .tang .cloud { position:absolute; left:8%; width:84%; top:-40%; height:34%; opacity:0; transform:translateY(-14px); transition:.6s; pointer-events:none; }
+  .tang .cloud span { position:absolute; left:10%; right:10%; bottom:35%; height:42%; background:#8E98A3; border-radius:999px; }
+  .tang .cloud span::before { content:""; position:absolute; width:46%; height:150%; left:14%; bottom:20%; background:#8E98A3; border-radius:50%; }
+  .tang .cloud span::after { content:""; position:absolute; width:36%; height:120%; left:50%; bottom:25%; background:#8E98A3; border-radius:50%; }
+  .tang .cloud em { position:absolute; top:62%; width:2px; height:12px; background:#7FB3E6; border-radius:2px; animation:rain .6s linear infinite; }
+  .tang .cloud em:nth-of-type(1){left:26%} .tang .cloud em:nth-of-type(2){left:42%;animation-delay:.2s} .tang .cloud em:nth-of-type(3){left:58%;animation-delay:.4s} .tang .cloud em:nth-of-type(4){left:72%;animation-delay:.1s}
+  @keyframes rain { 0%{transform:translateY(0);opacity:0} 20%{opacity:1} 100%{transform:translateY(46px);opacity:0} }
+  @keyframes wobble { 0%{transform:rotate(0)} 15%{transform:rotate(-9deg) scale(1.06)} 35%{transform:rotate(7deg)} 55%{transform:rotate(-5deg)} 75%{transform:rotate(3deg)} 100%{transform:rotate(0)} }
+  .tang.hit { animation:wobble .75s ease-out; }
+  @keyframes leaffall { 0%{transform:rotate(-18deg)} 30%{transform:rotate(40deg) translate(10%,10%)} 100%{transform:rotate(160deg) translate(-40%,-420%);opacity:0} }
+  /* 1 shrivel */
+  .tang[data-fx=shrivel].empty .body { transform:scale(.84) rotate(-5deg); filter:saturate(.25) sepia(.5) brightness(.85); }
+  .tang[data-fx=shrivel].empty .wrinkles { opacity:.6; }
+  .tang[data-fx=shrivel].empty .leaf { background:linear-gradient(135deg,#A88457,#6B4F2A); transform:rotate(75deg) translate(-10%,10%); }
+  .tang[data-fx=shrivel].empty .stem { transform:rotate(25deg); }
+  /* 2 debt rising */
+  .tang[data-fx=debt].empty .debt { opacity:1; }
+  .tang[data-fx=debt].empty .peel { background:radial-gradient(circle at 38% 30%, #F7F1EC, #E6DCD4 70%, #D8CCC2); }
+  .tang[data-fx=debt].empty .leaf { background:linear-gradient(135deg,#9BB59E,#5E7A62); }
+  /* 3 crack & drip */
+  .tang[data-fx=crack].empty .crack path { stroke-dashoffset:0; }
+  .tang[data-fx=crack].empty .body { filter:saturate(.55) brightness(.92); }
+  .tang[data-fx=crack].empty .drips i { animation:drip 1.3s infinite ease-in; }
+  .tang[data-fx=crack].empty .drips i:nth-child(2){animation-delay:.45s} .tang[data-fx=crack].empty .drips i:nth-child(3){animation-delay:.9s}
+  /* 4 sad face */
+  .tang[data-fx=face].empty .face { opacity:1; }
+  .tang[data-fx=face].empty .num { opacity:0; }
+  .tang[data-fx=face].empty .face .tear { animation:tear 1.2s infinite ease-in; }
+  .tang[data-fx=face].empty .face .t2 { animation-delay:.6s; }
+  @keyframes tear { 0%{opacity:0;transform:translateY(0)} 20%{opacity:1} 100%{opacity:0;transform:translateY(26px)} }
+  .tang[data-fx=face].empty .body { filter:saturate(.7); }
+  .tang[data-fx=face].empty .leaf { transform:rotate(50deg) translate(-5%,10%); }
+  /* 5 rain cloud */
+  .tang[data-fx=cloud].empty .cloud { opacity:1; transform:none; }
+  .tang[data-fx=cloud].empty .leaf { animation:leaffall 1.4s forwards ease-in; }
+  .tang[data-fx=cloud].empty .body { filter:saturate(.45) brightness(.9) hue-rotate(-8deg); }
+  .tang .num { transition:opacity .3s; }
+  #sw .fxl { color:#a89a90; margin:0 2px 0 6px; font-size:12px; }
+  #sw button.fx.on { background:#ffffff26; color:#fff; font-weight:650; box-shadow:inset 0 0 0 1px #ffffff40; }
+
+  /* 0 squeeze (default) */
+  .tang .fist { position:absolute; top:40%; font-size:calc(var(--ts,150px) * .3); line-height:1; opacity:0; transition:opacity .4s; pointer-events:none; filter:drop-shadow(0 4px 6px #0003); }
+  .tang .fist.l { left:calc(var(--ts,150px) * -.38); } .tang .fist.r { right:calc(var(--ts,150px) * -.38); }
+  .tang .squirt { position:absolute; left:50%; top:38%; width:0; height:0; pointer-events:none; }
+  .tang .squirt i { position:absolute; width:8px; height:8px; border-radius:50%; background:#D93B3B; opacity:0; }
+  @keyframes squeeze { 0%,100% { transform:scale(1,1); } 42%,58% { transform:scale(calc(1 - .3 * var(--sq,.5)), calc(1 + .16 * var(--sq,.5))); } }
+  @keyframes fistL { 0%,100% { transform:translateX(0) rotate(0); } 42%,58% { transform:translateX(calc(var(--ts,150px) * .16 * var(--sq,.5))) rotate(-6deg); } }
+  @keyframes fistR { 0%,100% { transform:translateX(0) rotate(0); } 42%,58% { transform:translateX(calc(var(--ts,150px) * -.16 * var(--sq,.5))) rotate(6deg); } }
+  @keyframes sq1 { 0%,38% { opacity:0; transform:translate(0,0) scale(.4); } 50% { opacity:1; } 90%,100% { opacity:0; transform:translate(-14px,calc(var(--ts,150px) * -.55)) scale(1); } }
+  @keyframes sq2 { 0%,38% { opacity:0; transform:translate(0,0) scale(.4); } 50% { opacity:1; } 90%,100% { opacity:0; transform:translate(16px,calc(var(--ts,150px) * -.5)) scale(.8); } }
+  @keyframes sq3 { 0%,40% { opacity:0; transform:translate(0,0) scale(.4); } 52% { opacity:1; } 92%,100% { opacity:0; transform:translate(2px,calc(var(--ts,150px) * -.65)) scale(.6); } }
+  .tang[data-fx=squeeze].empty .body { animation:squeeze 1.15s infinite cubic-bezier(.5,0,.3,1); filter:saturate(.85) brightness(.97); }
+  .tang[data-fx=squeeze].empty .wrinkles { opacity:.35; }
+  .tang[data-fx=squeeze].empty .peel { background:radial-gradient(circle at 38% 30%, #F2B184, #D9844A 60%, #A85B2A); }
+  .tang[data-fx=squeeze].empty .fist { opacity:1; }
+  .tang[data-fx=squeeze].empty .fist.l { animation:fistL 1.15s infinite cubic-bezier(.5,0,.3,1); }
+  .tang[data-fx=squeeze].empty .fist.r { animation:fistR 1.15s infinite cubic-bezier(.5,0,.3,1); }
+  .tang[data-fx=squeeze].empty .squirt i:nth-child(1) { animation:sq1 1.15s infinite ease-out; }
+  .tang[data-fx=squeeze].empty .squirt i:nth-child(2) { animation:sq2 1.15s infinite ease-out; width:6px; height:6px; }
+  .tang[data-fx=squeeze].empty .squirt i:nth-child(3) { animation:sq3 1.15s infinite ease-out; width:5px; height:5px; }
+  .tang[data-fx=squeeze].empty .leaf { transform:rotate(40deg) translate(-5%,10%); }
+
+  /* ================= escalating effects (--lv: 0 = just empty, 1 = deep debt) ================= */
+  .tang .sink { position:absolute; inset:0; }
+  .tang .sinker { position:absolute; inset:0; transition:transform .6s cubic-bezier(.2,.8,.2,1), filter .6s; transform-origin:50% 100%; }
+  .tang [data-t] { opacity:0; transition:opacity .45s, transform .5s cubic-bezier(.3,1.5,.5,1); }
+  .tang [data-t].show { opacity:1; }
+  .tang .wedges, .tang .pool, .tang .anvil, .tang .flames, .tang .fxlayer { position:absolute; pointer-events:none; }
+  .tang .fxlayer { inset:0; }
+  .tang .num { z-index:5; }
+
+  /* ---- 1 ROT & FLIES (Shrivel, escalating) ---- */
+  .tang[data-fx=rot].empty .peel { background:radial-gradient(circle at 38% 30%, #F7B27E, #E07A38 60%, #B4561E); }
+  .tang[data-fx=rot].empty .sinker { transform-origin:50% 58%; transform:scale(calc(1 - .66 * var(--lv))) rotate(calc(-14deg * var(--lv))); }
+  .tang[data-fx=rot].empty .num { opacity:clamp(0, calc((.42 - var(--lv)) * 5), 1); }
+  .tang[data-fx=rot].empty .fly.show { --r:calc(var(--r0, .6) * (1 - .4 * var(--lv))); }
+  .tang[data-fx=rot].empty .body { filter:saturate(calc(1 - .8 * var(--lv))) sepia(calc(.25 + .55 * var(--lv))) brightness(calc(.95 - .45 * var(--lv))); }
+  .tang[data-fx=rot].empty .wrinkles { opacity:calc(.3 + .7 * var(--lv)); }
+  .tang[data-fx=rot].empty .wrinkles path { stroke-width:calc(2px + 2px * var(--lv)); }
+  .tang[data-fx=rot].empty .leaf { background:linear-gradient(135deg,#A88457,#5E4322); transform:rotate(calc(-18deg + 110deg * var(--lv))) translate(calc(-20% * var(--lv)), calc(15% * var(--lv))); }
+  .tang .spots { position:absolute; inset:0; width:100%; height:100%; }
+  .tang .spots circle { fill:#5A3214; }
+  .tang .mold { position:absolute; border-radius:50%; background:radial-gradient(circle, #E3EBD6 0%, #B5C79E 45%, #8FA77A80 65%, transparent 72%); filter:blur(.6px); transform:scale(.2); }
+  .tang .mold.show { transform:scale(1); }
+  .tang .fly { position:absolute; left:50%; top:45%; font-size:calc(var(--ts) * .14); line-height:1; margin:-.5em 0 0 -.5em; }
+  .tang .fly.show { animation:orbit var(--d,2.4s) linear infinite; }
+  @keyframes orbit { from { transform:rotate(var(--a0,0deg)) translateX(calc(var(--ts) * var(--r,.6))) rotate(calc(-1 * var(--a0,0deg))) translateY(0); }
+                     25% { transform:rotate(calc(var(--a0,0deg) + 90deg)) translateX(calc(var(--ts) * var(--r,.6))) rotate(calc(-1 * var(--a0,0deg) - 90deg)) translateY(-6px); }
+                     50% { transform:rotate(calc(var(--a0,0deg) + 180deg)) translateX(calc(var(--ts) * var(--r,.6))) rotate(calc(-1 * var(--a0,0deg) - 180deg)) translateY(3px); }
+                     75% { transform:rotate(calc(var(--a0,0deg) + 270deg)) translateX(calc(var(--ts) * var(--r,.6))) rotate(calc(-1 * var(--a0,0deg) - 270deg)) translateY(-4px); }
+                     to { transform:rotate(calc(var(--a0,0deg) + 360deg)) translateX(calc(var(--ts) * var(--r,.6))) rotate(calc(-1 * var(--a0,0deg) - 360deg)) translateY(0); } }
+  .tang .stink { position:absolute; top:-30%; width:12%; height:34%; }
+  .tang .stink svg { width:100%; height:100%; overflow:visible; }
+  .tang .stink path { fill:none; stroke:#7E9A5E; stroke-width:4; stroke-linecap:round; }
+  .tang .stink.show svg { animation:stinkup 1.8s infinite ease-out; }
+  @keyframes stinkup { 0% { transform:translateY(10px); opacity:0; } 30% { opacity:.9; } 100% { transform:translateY(-22px); opacity:0; } }
+
+  /* ---- 2 WEDGES BURST ---- */
+  .tang .wedges { inset:0; display:none; }
+  .tang[data-fx=burst].empty .wedges { display:block; animation:drift 3.5s ease-in-out infinite; }
+  .tang[data-fx=burst].empty .body { opacity:0; }
+  .tang .wedge { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle, #FFF1E3 0 10%, #FFC08A 11% 30%, #F79A55 31% 80%, #E4570F 81% 100%); transition:transform .6s cubic-bezier(.2,.9,.3,1.2); filter:drop-shadow(0 3px 4px #8A2E0533); }
+  @keyframes drift { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(2deg) translateY(-3px); } }
+  .tang[data-fx=burst].empty .leaf { transform:translate(calc(var(--lv) * 60%), calc(var(--lv) * -220%)) rotate(calc(-18deg + var(--lv) * 260deg)); }
+  .tang[data-fx=burst].empty .stem { transform:translate(calc(var(--lv) * -80%), calc(var(--lv) * -260%)) rotate(calc(var(--lv) * -120deg)); }
+  .tang[data-fx=burst].empty .num { opacity:0; }
+
+  /* ---- 3 SINKING INTO DEBT ---- */
+  .tang[data-fx=sink].empty .sink { clip-path:inset(-90% -90% 7% -90%); }
+  .tang[data-fx=sink].empty .sinker { transform:translateY(calc(var(--ts) * (.12 + .74 * var(--lv)))) rotate(calc(8deg * var(--lv))); }
+  .tang[data-fx=sink].empty .peel { background:radial-gradient(circle at 38% 30%, #F7B27E, #E07A38 60%, #B4561E); }
+  .tang .pool { left:-30%; right:-30%; top:83%; height:20%; border-radius:50%; background:radial-gradient(ellipse at 50% 40%, #8E1A1F, #4A080B 70%); opacity:0; transform:scale(.3); transition:opacity .4s, transform .6s cubic-bezier(.3,1.4,.5,1); display:grid; place-items:center; }
+  .tang[data-fx=sink].empty .pool { opacity:1; transform:scale(calc(.75 + .45 * var(--lv))); }
+  .tang .pool i { position:absolute; inset:15% 25%; border:2px solid #E0545A; border-radius:50%; opacity:0; }
+  .tang[data-fx=sink].empty .pool i { animation:ripple 1.8s infinite ease-out; }
+  .tang[data-fx=sink].empty .pool i:nth-of-type(2) { animation-delay:.9s; }
+  @keyframes ripple { 0% { transform:scale(.4); opacity:.9; } 100% { transform:scale(1.35); opacity:0; } }
+  .tang .pool b { position:relative; color:#fff; font-size:calc(var(--ts) * .1); font-weight:800; letter-spacing:-.02em; text-shadow:0 1px 4px #000a; }
+  .tang .bubble { position:absolute; bottom:12%; width:8px; height:8px; border-radius:50%; border:2px solid #E0545A; }
+  .tang .bubble.show { animation:bubup 1.5s infinite ease-in; }
+  @keyframes bubup { 0% { transform:translateY(0) scale(.5); opacity:0; } 30% { opacity:1; } 100% { transform:translateY(calc(var(--ts) * -.5)) scale(1); opacity:0; } }
+  .tang .help { position:absolute; right:-34%; top:18%; background:#fff; border:2px solid #1F1A17; border-radius:12px; padding:3px 8px; font:800 calc(var(--ts) * .1) Inter,system-ui,sans-serif; transform:scale(.3) rotate(-8deg); }
+  .tang .help.show { transform:scale(1) rotate(-8deg); animation:shout .5s infinite alternate; }
+  @keyframes shout { to { transform:scale(1.08) rotate(-4deg); } }
+  .tang[data-fx=sink].empty .num { opacity:0; }
+
+  /* ---- 4 DEBT ANVIL ---- */
+  .tang .anvil { left:50%; bottom:100%; width:calc(var(--ts) * .72); margin-left:calc(var(--ts) * -.36); height:calc(var(--ts) * .44); transform-origin:50% 100%; opacity:0; transform:translateY(-140%); transition:transform .55s cubic-bezier(.4,1.8,.5,1), opacity .2s; z-index:4; }
+  .tang .anvil .blk { position:absolute; inset:0; clip-path:polygon(14% 0, 86% 0, 100% 100%, 0 100%); background:linear-gradient(#6A6A73, #2A2A30); display:grid; place-items:center; text-align:center; color:#fff; }
+  .tang .anvil .blk b { font-size:calc(var(--ts) * .12); font-weight:800; letter-spacing:-.02em; display:block; line-height:1; }
+  .tang .anvil .blk small { font-size:calc(var(--ts) * .06); opacity:.7; letter-spacing:.15em; }
+  .tang .anvil .hdl { position:absolute; left:32%; right:32%; top:-22%; height:30%; border:calc(var(--ts) * .035) solid #3A3A40; border-bottom:0; border-radius:40px 40px 0 0; }
+  .tang[data-fx=anvil].empty .anvil { opacity:1; transform:translateY(calc(var(--ts) * .6 * var(--lv) + var(--ts) * .04)) scale(calc(.65 + .65 * var(--lv))); }
+  .tang[data-fx=anvil].empty .sinker { transform:scale(calc(1 + .4 * var(--lv)), calc(1 - .6 * var(--lv) - .04)); }
+  .tang[data-fx=anvil].empty .peel { background:radial-gradient(circle at 38% 30%, #F7B27E, #E07A38 60%, #B4561E); }
+  .tang[data-fx=anvil].empty .num { opacity:0; }
+  .tang .splat { position:absolute; bottom:-4%; width:30%; height:14%; border-radius:50%; background:#D93B3B; transform:scale(0); }
+  .tang .splat::before, .tang .splat::after { content:""; position:absolute; width:26%; height:60%; border-radius:50%; background:#D93B3B; top:-60%; }
+  .tang .splat::before { left:10%; } .tang .splat::after { right:5%; top:-90%; width:18%; height:44%; }
+  .tang .splat.show { transform:scale(1); }
+
+  /* ---- 5 ON FIRE ---- */
+  .tang .flames { left:2%; right:2%; bottom:-8%; height:calc(var(--ts) * (.22 + 1.0 * var(--lv))); opacity:0; transition:height .6s cubic-bezier(.2,.8,.2,1), opacity .4s; z-index:3; }
+  .tang[data-fx=fire].empty .flames { opacity:1; }
+  .tang .flame { position:absolute; bottom:0; width:34%; border-radius:50% 50% 45% 45% / 75% 75% 25% 25%; transform-origin:50% 100%;
+    background:radial-gradient(ellipse at 50% 88%, #FFF7C2 0 12%, #FFD23F 28%, #FF8A1A 52%, #E8371B 72%, #E8371B00 74%); animation:flick .35s infinite alternate ease-in-out; }
+  .tang .flame:nth-child(1) { left:-4%; height:70%; animation-duration:.42s; } .tang .flame:nth-child(2) { left:18%; height:95%; animation-duration:.33s; }
+  .tang .flame:nth-child(3) { left:36%; height:100%; } .tang .flame:nth-child(4) { left:52%; height:88%; animation-duration:.38s; } .tang .flame:nth-child(5) { left:70%; height:66%; animation-duration:.45s; }
+  @keyframes flick { 0% { transform:scaleY(.86) skewX(-4deg); } 100% { transform:scaleY(1.1) skewX(4deg); } }
+  .tang[data-fx=fire].empty .peel { background:radial-gradient(circle at 38% 30%, #F7B27E, #E07A38 60%, #B4561E); }
+  .tang[data-fx=fire].empty .body { filter:brightness(calc(1 - .7 * var(--lv))) saturate(calc(1 - .55 * var(--lv))) sepia(calc(.45 * var(--lv))); }
+  .tang[data-fx=fire].empty .leaf { background:linear-gradient(135deg,#5a4630,#1f1710); transform:rotate(calc(-18deg + 60deg * var(--lv))); }
+  .tang .smoke { position:absolute; left:40%; top:-10%; width:22%; height:22%; border-radius:50%; background:#8B8580; filter:blur(3px); }
+  .tang .smoke.show { animation:smoke 2.2s infinite ease-out; }
+  @keyframes smoke { 0% { transform:translate(0,10px) scale(.4); opacity:0; } 25% { opacity:.7; } 100% { transform:translate(var(--sx,10px), calc(var(--ts) * -.7)) scale(1.8); opacity:0; } }
+  .tang .cash { position:absolute; left:45%; top:20%; font-size:calc(var(--ts) * .16); }
+  .tang .cash.show { animation:cashfly 2.4s infinite ease-out; }
+  @keyframes cashfly { 0% { transform:translate(0,0) rotate(0) scale(.5); opacity:0; } 20% { opacity:1; } 100% { transform:translate(var(--cx,60px), calc(var(--ts) * -.8)) rotate(var(--cr,30deg)) scale(1); opacity:0; } }
+</style>
+<style>
+  /* ---------- plan extras ---------- */
+  .tag { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; border-radius:999px; padding:4px 10px; }
+  .tag.n { background:#EEE8E3; color:#6b605a; } .tag.s { background:#FFE3CF; color:#C4510E; } .tag.l { background:#DCE6F5; color:#24406B; }
+  .pl { border-radius:22px; border:1px solid #F0E6DE; background:#fff; transition:box-shadow .3s, border-color .3s, transform .3s; }
+  .pl.hl { border-color:#F26B1D; box-shadow:0 0 0 4px #F26B1D26, 0 12px 30px #F26B1D22; transform:translateY(-2px); }
+  .pl.n { background:#FBF8F5; border-style:dashed; }
+  .bar6 { position:relative; height:8px; border-radius:8px; background:#EFE6DF; }
+  .bar6 i { position:absolute; left:0; top:0; bottom:0; border-radius:8px; transition:width .5s cubic-bezier(.2,.8,.2,1); }
+  .bar6 u { position:absolute; top:-5px; bottom:-5px; width:0; border-left:2px dashed #1F1A17; text-decoration:none; }
+  .pillst { font-size:12.5px; font-weight:650; border-radius:999px; padding:4px 10px; white-space:nowrap; }
+  .pillst.bad { background:#FCE6E6; color:#B42F2F; } .pillst.mid { background:#FFF1D6; color:#A0650A; } .pillst.ok { background:#E3F4E8; color:#1E7A43; }
+  .act { display:flex; gap:10px; align-items:center; border-radius:14px; padding:10px 12px; font-size:14.5px; font-weight:600; line-height:1.3; }
+  .act .ai { width:30px; height:30px; flex:none; border-radius:9px; background:#fff; display:grid; place-items:center; font-size:15px; box-shadow:0 1px 3px #0001; }
+  .act.s { background:#FFF1E7; } .act.l { background:#EEF3FA; } .act.n { background:#F1ECE7; color:#6b605a; }
+  [data-plan] .tag { font-size:10.5px; padding:3px 8px; white-space:nowrap; } [data-plan] .pillst { font-size:11.5px; padding:3px 8px; }
+  .debtv { display:flex; flex-direction:column; align-items:flex-end; line-height:1.05; text-align:right; }
+  .debtv b { font-size:21px; font-weight:800; letter-spacing:-.01em; } .debtv small { font-size:11px; font-weight:650; margin-top:2px; }
+  .debtv.bad { color:#C62828; } .debtv.ok { color:#1E7A43; }
+  .amt { color:#E4570F; } .act.l .amt { color:#24406B; }
+  .shockpill { display:flex; gap:6px; align-items:center; }
+  .shockpill .chip { padding:6px 11px; font-size:12.5px; border-radius:999px; }
+  /* chat */
+  .chat { display:flex; flex-direction:column; min-height:0; }
+  .msgs { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px 2px; scroll-behavior:smooth; }
+  .msgs::-webkit-scrollbar { width:6px; } .msgs::-webkit-scrollbar-thumb { background:#EADFD6; border-radius:6px; }
+  .msg { max-width:92%; font-size:14px; line-height:1.5; padding:10px 14px; border-radius:16px; }
+  .msg.u { align-self:flex-end; background:#1F1A17; color:#fff; border-bottom-right-radius:4px; }
+  .msg.a { align-self:flex-start; background:#FFF6EF; border:1px solid #F7E2D2; border-bottom-left-radius:4px; }
+  .msg .n { background:#FFE3CF; color:#B4480C; font-weight:700; border-radius:6px; padding:0 5px; white-space:nowrap; }
+  .msg .src { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .msg .src a { font-size:11.5px; color:#6b605a; background:#fff; border:1px solid #EADFD6; border-radius:999px; padding:2px 8px; text-decoration:none; }
+  .msg .meta { font-size:11px; color:#a0948b; margin-top:6px; display:flex; gap:6px; align-items:center; }
+  .typing { display:inline-flex; gap:4px; } .typing i { width:6px; height:6px; border-radius:50%; background:#E4570F; animation:tp 1s infinite; } .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tp { 0%,60%,100% { opacity:.25; transform:translateY(0); } 30% { opacity:1; transform:translateY(-3px); } }
+  .qchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .qchip { font-size:12.5px; background:#fff; border:1px solid #EADFD6; border-radius:999px; padding:6px 11px; cursor:pointer; }
+  .qchip:hover { border-color:#F26B1D; color:#C4510E; }
+  .ask { display:flex; gap:8px; align-items:center; border:1px solid #EADFD6; background:#fff; border-radius:999px; padding:4px 4px 4px 14px; }
+  .ask input { flex:1; border:0; outline:0; font:inherit; font-size:14px; background:transparent; padding:6px 0; }
+  .ask button { border:0; background:#F26B1D; color:#fff; border-radius:999px; width:34px; height:34px; font-size:16px; cursor:pointer; }
+  .lock { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:#1E7A43; background:#E3F4E8; border-radius:999px; padding:4px 10px; font-weight:600; }
+  .drawer { position:absolute; right:24px; bottom:24px; width:400px; height:470px; background:#fff; border-radius:22px; box-shadow:0 24px 60px #0000002e; border:1px solid #F0E6DE; padding:16px; display:flex; flex-direction:column; gap:10px; transform:translateY(20px) scale(.96); opacity:0; pointer-events:none; transition:.25s; z-index:20; }
+  .drawer.open { transform:none; opacity:1; pointer-events:auto; }
+  .fab { position:absolute; right:24px; bottom:24px; z-index:19; display:flex; gap:8px; align-items:center; background:#1F1A17; color:#fff; border-radius:999px; padding:12px 18px 12px 14px; font-weight:650; font-size:14.5px; cursor:pointer; box-shadow:0 12px 30px #0000003a; }
+  .fab .spark { width:26px; height:26px; border-radius:50%; background:#F26B1D; display:grid; place-items:center; }
+  .seg2 { display:inline-flex; background:#F4ECE5; border-radius:999px; padding:3px; }
+  .seg2 span { padding:6px 12px; border-radius:999px; font-size:12.5px; cursor:pointer; color:#6b605a; }
+  .seg2 span.on { background:#fff; color:#1F1A17; font-weight:600; box-shadow:0 1px 4px #0001; }
+  .bridge-step { position:absolute; border-radius:10px; transition:all .5s cubic-bezier(.2,.8,.2,1); }
+  .reveal-ai .msg.a { color:#a0948b; } .reveal-ai .msg.a .n { box-shadow:0 0 0 2px #2E9E5B; background:#E3F4E8; color:#1E7A43; }
+</style>
+</head><body>
+
+<!-- ======================= 2 · Race chart + AI coach ======================= -->
+<div class="scr" data-v="2">
+  <div data-top></div>
+  <div style="display:grid;grid-template-columns:300px 1fr 330px;gap:16px;padding:0 40px">
+    <div style="display:flex;flex-direction:column;gap:10px;height:652px">
+      <div class="pl n" data-plan="nothing" style="padding:14px 16px;display:flex;gap:12px;align-items:center">
+        <div class="tang" data-tang data-p="nothing" data-numsize="16" style="width:58px;height:58px;flex:none"></div>
+        <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="tag n">Do nothing</span><span data-k="pill_nothing"></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="big" style="font-size:24px"><span data-k="r_nothing"></span> <small style="font-size:13px;font-weight:500" class="muted">mo</small></span><span data-k="debt_nothing"></span></div></div>
+      </div>
+      <div class="pl" data-plan="short" style="padding:14px 16px;border-color:#F7C9A6">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="tang" data-tang data-p="short" data-numsize="16" style="width:58px;height:58px;flex:none"></div>
+          <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="tag s">Short term</span><span data-k="pill_short"></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="big" style="font-size:24px"><span data-k="r_short"></span> <small style="font-size:13px;font-weight:500" class="muted">mo</small></span><span data-k="debt_short"></span></div></div>
+        </div>
+        <div data-k="act_short" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+        <div class="sl" data-lever="cut" style="margin:10px 0 0"><div class="row"><span>Cut flexible spending</span><b data-k="cutV"></b></div><input type="range" data-s="cut" min="10" max="50" step="1"></div>
+      </div>
+      <div class="pl" data-plan="long" style="padding:14px 16px;border-color:#B9CBE6">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="tang" data-tang data-p="long" data-numsize="16" style="width:58px;height:58px;flex:none"></div>
+          <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="tag l">Long term</span><span data-k="pill_long"></span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="big" style="font-size:24px"><span data-k="r_long"></span> <small style="font-size:13px;font-weight:500" class="muted">mo</small></span><span data-k="debt_long"></span></div></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:12px"><span class="muted" style="font-size:12.5px">Shock hits in</span>
+          <div class="seg2" data-hit><span data-h="6">6 mo</span><span data-h="12">1 year</span><span data-h="24">2 years</span></div></div>
+        <div class="sl" data-lever="save" style="margin:12px 0 0"><div class="row"><span>Auto-save per month</span><b data-k="saveV"></b></div><input type="range" data-s="save" min="0" max="5000" step="10"></div>
+        <div data-k="act_long" style="margin-top:2px;display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+    <div class="card" style="padding:20px 22px;height:652px;display:flex;flex-direction:column">
+      <div class="muted" style="font-size:13px" data-k="shockLabel"></div>
+      <div class="big" style="font-size:28px;margin-top:2px" data-k="question"></div>
+      <div style="display:flex;gap:16px;font-size:12.5px;margin-top:12px" class="muted"><span><b style="color:#8a7f78">━</b> Do nothing</span><span><b style="color:#F26B1D">━</b> Short term</span><span><b style="color:#24406B">━</b> <span data-k="longLegend"></span></span><span>┆ needs to last</span></div>
+      <div class="pchart" data-h="470" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="padding:16px;height:652px;display:flex;flex-direction:column;gap:10px" data-chat data-inline></div>
+  </div>
+</div>
+
+<div id="sw"><span style="font-weight:650;color:#fff">Plan · Race chart + AI coach</span><span class="sep"></span><span style="color:#d9cdc5">Locked · long term opens on the saving that just makes it</span></div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var money = function (v) { return (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US'); };
+  var k = function (v) { var a = Math.abs(v); return (v < 0 ? '−$' : '$') + (a >= 1000 ? (a / 1000).toFixed(1) + 'K' : Math.round(a)); };
+  var monthName = function (n) { var d = new Date(2026, 11 + n, 1); return d.toLocaleString('en-US', { month: 'short' }) + ' ' + d.getFullYear(); };
+  var fmtR = function (r) { return r === Infinity ? '120+' : r <= 0 ? '0' : (Math.round(r * 10) / 10).toFixed(1); };
+
+  // ---------- customer #52783 (judge definitions, from metrics.json) ----------
+  var M = { I: 22303.91, F: 4455.86, S: 21822.2, B: 20056.49, H: 4367.13, P: 0, disc: 17483, lean: 13833.24, unemp: 2.89 };
+  var EI = 0.55;
+  var SHOCKS = {
+    job:     { pct: .55, bills: 0,   oneOff: 0,   dur: 6,  job: true,  icon: '💼', short: 'Job loss',    label: 'Laid off · EI 55% · 6 months', q: 'If they lose their job, how long does their money last?' },
+    combo:   { pct: .55, bills: .15, oneOff: 0,   dur: 6,  job: true,  icon: '⚠️', short: 'Job + bills', label: 'Laid off + bills up 15% · 6 months', q: 'Laid off and bills up: how long does their money last?' },
+    rent:    { pct: 1,   bills: .15, oneOff: 0,   dur: 12, job: false, icon: '🏠', short: 'Rent up',     label: 'Rent & bills up 15% · 12 months', q: 'If rent goes up, does their money last 12 months?' },
+    furnace: { pct: 1,   bills: 0,   oneOff: M.S, dur: 6,  job: false, icon: '🔧', short: 'Furnace',     label: 'Furnace dies · costs a month of spending', q: 'The furnace dies today. Can they cover it?' }
+  };
+  var LEAN_CUT = Math.min(.5, Math.max(.1, 1 - M.lean / M.disc));
+  var JOB_GAP = M.S - EI * M.I;
+  var TARGET = Math.max(6 * JOB_GAP, 3 * M.F, M.S);
+  var SURPLUS = M.I - M.S, HALF = SURPLUS / 2, FAST = HALF + 0.1 * M.disc;
+  var st = { shock: 'job', cut: LEAN_CUT * 100, save: 0, hitIn: 12, focus: null };
+
+  function scen(sh, lev, B) {
+    var inc = M.I * sh.pct, spend = M.S + sh.bills * M.H + (sh.extra || 0) - (lev.cut || 0) * M.disc - (lev.pause ? M.P : 0);
+    var left = B - sh.oneOff, gap = spend - inc, r;
+    if (left <= 0) r = 0; else if (gap <= 0) r = Infinity; else r = Math.min(left / gap, 120);
+    return { inc: inc, spend: spend, left: left, gap: gap, r: r };
+  }
+  function endBal(s, dur) { return s.gap > 0 ? s.left - s.gap * dur : s.left; }
+  function needSave() {
+    var sh = SHOCKS[st.shock], b = scen(sh, {}, M.B), need = Math.max(0, b.gap) * sh.dur + sh.oneOff - M.B;
+    return need <= 0 ? 0 : Math.ceil(need / st.hitIn / 10) * 10;
+  }
+  function grade(r, dur, wiped) {
+    if (wiped) return { cls: 'bad', txt: "Can't cover the bill" };
+    if (r >= dur) return { cls: 'ok', txt: 'Makes it' };
+    return { cls: r >= dur * .5 ? 'mid' : 'bad', txt: (dur - r).toFixed(1) + ' mo short' };
+  }
+  function plans() {
+    var sh = SHOCKS[st.shock], dur = sh.dur, base = scen(sh, {}, M.B);
+    var wiped = sh.oneOff > 0 && base.left <= 0, safe = !wiped && base.r >= dur;
+    var ongoing = sh.pct < 1 || sh.bills > 0;
+    var P = { sh: sh, dur: dur, base: base, wiped: wiped, safe: safe };
+    P.nothing = { s: base, r: base.r, end: wiped ? base.left : endBal(base, dur), g: grade(base.r, dur, wiped), acts: [] };
+    var cut = st.cut / 100, s2, acts;
+    if (safe) { s2 = base; acts = [{ i: '✓', t: 'Nothing to cut. Savings already outlast the ' + dur + ' months.' }]; }
+    else if (wiped) {
+      var sh2 = Object.assign({}, sh, { oneOff: 0, extra: sh.oneOff / 12 });
+      s2 = scen(sh2, ongoing ? { cut: cut } : {}, M.B);
+      acts = [{ i: '🧾', t: 'Spread the bill over a <span class="amt">12-month plan</span>' }, { i: '💳', t: 'Pay <span class="amt">' + money(sh.oneOff / 12) + '</span> a month' }];
+    } else {
+      s2 = scen(sh, { cut: cut }, M.B);
+      acts = [{ i: '✂️', t: 'Cut card &amp; cash spending to <span class="amt">' + money(M.disc * (1 - cut)) + '</span>/mo' }];
+    }
+    P.short = { s: s2, r: s2.r, end: endBal(s2, dur), g: grade(s2.r, dur), acts: acts };
+    var shortfall = Math.max(0, TARGET - M.B), months = shortfall > 0 ? (st.save > 0 ? Math.ceil(shortfall / st.save) : Infinity) : 0;
+    var saved = M.B + st.save * st.hitIn, s3 = scen(sh, {}, saved);
+    var full = months === 0 ? 'Fund already full' : months === Infinity ? 'Without saving, the ' + k(TARGET) + ' fund never fills' : 'Full ' + k(TARGET) + ' fund in ' + months + ' months';
+    var ns = needSave();
+    P.long = { s: s3, r: s3.r, end: endBal(s3, dur), g: grade(s3.r, dur, s3.left <= 0), months: months, shortfall: shortfall, saved: saved,
+      acts: [{ i: '🐷', t: 'After ' + (st.hitIn === 24 ? '2 years' : st.hitIn === 12 ? '1 year' : '6 months') + ' they have <span class="amt">' + k(saved) + '</span> saved' }, { i: '🎯', t: full + (months !== Infinity && months > st.hitIn ? ', so not full yet' : months !== Infinity && months > 0 ? ' ✓ full in time' : '') }, { i: '📍', t: ns === 0 ? 'They make it even without saving' : 'Makes it from <span class="amt">' + money(ns) + '</span>/mo' }] };
+    return P;
+  }
+
+  // ---------- tangerine ----------
+  var WEDGES = (function () { var h = ''; for (var i = 0; i < 8; i++) { var a0 = i * 45, a1 = a0 + 45, pts = ['50% 50%'];
+      for (var a = a0; a <= a1; a += 15) pts.push((50 + 75 * Math.sin(a * Math.PI / 180)).toFixed(1) + '% ' + (50 - 75 * Math.cos(a * Math.PI / 180)).toFixed(1) + '%');
+      h += '<div class="wedge" data-w="' + i + '" style="clip-path:polygon(' + pts.join(',') + ')"></div>'; } return h; })();
+  $('[data-tang]').forEach(function (el) {
+    el.dataset.fx = 'rot'; el.style.setProperty('--ts', (parseFloat(el.style.width) || 150) + 'px');
+    el.innerHTML =
+      '<div class="sink"><div class="sinker"><div class="body"><div class="peel"><div class="juice"></div><div class="debt"><i></i><i></i><i></i><i></i></div></div><div class="gloss"></div>' +
+      '<svg class="fx wrinkles" viewBox="0 0 100 100"><path d="M20 42 q8 -7 15 1 q7 8 14 0"/><path d="M56 64 q8 -7 16 0"/><path d="M28 72 q6 -5 12 1"/><path d="M60 30 q5 5 11 -1"/><path d="M40 85 q6 -4 12 0"/><path d="M70 48 q6 6 12 0"/><path d="M14 60 q5 -4 10 2"/></svg>' +
+      '<svg class="spots" viewBox="0 0 100 100"><circle data-f="rot" data-t=".05" cx="30" cy="35" r="5"/><circle data-f="rot" data-t=".2" cx="66" cy="58" r="7"/><circle data-f="rot" data-t=".35" cx="42" cy="70" r="6"/><circle data-f="rot" data-t=".5" cx="72" cy="32" r="5"/><circle data-f="rot" data-t=".62" cx="24" cy="58" r="8"/><circle data-f="rot" data-t=".75" cx="52" cy="46" r="9"/></svg>' +
+      '<div class="mold" data-f="rot" data-t=".45" style="left:14%;top:22%;width:30%;height:30%"></div><div class="mold" data-f="rot" data-t=".6" style="left:56%;top:52%;width:34%;height:34%"></div><div class="mold" data-f="rot" data-t=".75" style="left:22%;top:58%;width:28%;height:28%"></div><div class="mold" data-f="rot" data-t=".88" style="left:50%;top:18%;width:32%;height:32%"></div>' +
+      '<svg class="fx crack" viewBox="0 0 100 100"><path pathLength="100" d="M52 6 L45 24 L55 37 L42 53 L53 67 L46 86"/></svg>' +
+      '<svg class="fx face" viewBox="0 0 100 100"><path d="M28 44 q7 -6 14 0"/><path d="M58 44 q7 -6 14 0"/><path d="M37 70 q13 -11 26 0"/><ellipse class="tear t1" cx="31" cy="52" rx="2.8" ry="4.2"/><ellipse class="tear t2" cx="69" cy="52" rx="2.8" ry="4.2"/></svg>' +
+      '</div><div class="stem"></div><div class="leaf"></div></div></div>' +
+      '<div class="wedges">' + WEDGES + '</div>' +
+      '<div class="pool"><i></i><i></i><b></b></div>' +
+      '<div class="fxlayer">' +
+        '<div class="stink" data-f="rot" data-t=".5" style="left:26%"><svg viewBox="0 0 20 40"><path d="M10 40 q-8 -7 0 -13 q8 -7 0 -13 q-8 -7 0 -13"/></svg></div>' +
+        '<div class="stink" data-f="rot" data-t=".68" style="left:46%;top:-38%"><svg viewBox="0 0 20 40"><path d="M10 40 q-8 -7 0 -13 q8 -7 0 -13 q-8 -7 0 -13"/></svg></div>' +
+        '<div class="stink" data-f="rot" data-t=".82" style="left:64%"><svg viewBox="0 0 20 40"><path d="M10 40 q-8 -7 0 -13 q8 -7 0 -13 q-8 -7 0 -13"/></svg></div>' +
+        '<div class="fly" data-f="rot" data-t=".15" style="--a0:0deg;--d:2.2s;--r0:.62">🪰</div><div class="fly" data-f="rot" data-t=".35" style="--a0:120deg;--d:1.7s;--r0:.7">🪰</div>' +
+        '<div class="fly" data-f="rot" data-t=".55" style="--a0:240deg;--d:2.6s;--r0:.56">🪰</div><div class="fly" data-f="rot" data-t=".72" style="--a0:60deg;--d:1.4s;--r0:.78">🪰</div><div class="fly" data-f="rot" data-t=".88" style="--a0:200deg;--d:1.9s;--r0:.66">🪰</div>' +
+        '<div class="bubble" data-f="sink" data-t=".1" style="left:20%"></div><div class="bubble" data-f="sink" data-t=".4" style="left:72%;animation-delay:.6s"></div><div class="bubble" data-f="sink" data-t=".65" style="left:46%;animation-delay:1s"></div>' +
+        '<div class="help" data-f="sink" data-t=".82">HELP!</div>' +
+        '<div class="splat" data-f="anvil" data-t=".2" style="left:-22%"></div><div class="splat" data-f="anvil" data-t=".45" style="right:-24%;transform-origin:left"></div><div class="splat" data-f="anvil" data-t=".75" style="left:-40%;bottom:-10%;width:22%"></div><div class="splat" data-f="anvil" data-t=".9" style="right:-44%;bottom:-8%;width:20%"></div>' +
+        '<div class="smoke" data-f="fire" data-t=".2" style="--sx:-14px"></div><div class="smoke" data-f="fire" data-t=".45" style="--sx:16px;left:30%;animation-delay:.7s"></div><div class="smoke" data-f="fire" data-t=".7" style="--sx:4px;left:52%;animation-delay:1.4s"></div>' +
+        '<div class="cash" data-f="fire" data-t=".25" style="--cx:70px;--cr:40deg">💸</div><div class="cash" data-f="fire" data-t=".55" style="--cx:-70px;--cr:-35deg;left:30%;animation-delay:.8s">💸</div><div class="cash" data-f="fire" data-t=".8" style="--cx:20px;--cr:60deg;left:55%;animation-delay:1.6s">💸</div>' +
+      '</div>' +
+      '<div class="anvil"><div class="hdl"></div><div class="blk"><div><b></b><small>DEBT</small></div></div></div>' +
+      '<div class="flames"><div class="flame"></div><div class="flame"></div><div class="flame"></div><div class="flame"></div><div class="flame"></div></div>' +
+      '<div class="num"><div><b style="font-size:' + (el.dataset.numsize || 44) + 'px"></b><small>months</small></div></div>';
+  });
+  function tangSet(el, frac, owed, numTxt, small) {
+    var isEmpty = owed > 0;
+    el.querySelector('.juice').style.height = (isEmpty ? 0 : Math.max(0, Math.min(1, frac)) * 100) + '%';
+    var lv = isEmpty ? Math.max(0.06, Math.min(1, Math.sqrt(owed / (2 * M.B)))) : 0;
+    el.style.setProperty('--lv', lv.toFixed(3));
+    if (isEmpty && !el._empty) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(function () { el.classList.remove('hit'); }, 800); }
+    el.classList.toggle('empty', isEmpty); el._empty = isEmpty;
+    $('[data-t]', el).forEach(function (x) { x.classList.toggle('show', isEmpty && lv >= +x.dataset.t && (!x.dataset.f || x.dataset.f === el.dataset.fx)); });
+    var num = el.querySelector('.num'), nb = num.querySelector('b'), ns = +(el.dataset.numsize || 44);
+    if (isEmpty) { nb.textContent = k(-owed); nb.style.fontSize = Math.round(ns * .5) + 'px'; num.querySelector('small').textContent = 'in debt'; num.style.color = lv > .35 ? '#fff' : '#9E1C20'; num.style.textShadow = lv > .35 ? '0 2px 8px #0005' : '0 1px 0 #fff8'; return; }
+    nb.textContent = numTxt; nb.style.fontSize = ns + 'px'; num.querySelector('small').textContent = small || 'months';
+    num.style.color = frac > .5 ? '#fff' : '#1F1A17'; num.style.textShadow = frac > .5 ? '0 2px 10px #8A2E0566' : 'none';
+  }
+
+  // ---------- shared top bar ----------
+  var TOP = '<div class="nav"><div class="brand"><span class="dot"></span>Tangerines</div><div class="links"><span class="on">Engine</span><span>Finding</span><span>Method</span><span>What If</span><span>Rank</span><span>Pulse</span></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 40px 14px;gap:16px">' +
+    '<div class="pill" style="background:#fff;border:1px solid #EADFD6"><b>#52783</b><span class="muted">· $22.3K/mo · $20.1K saved</span></div>' +
+    '<div class="shockpill"><span class="muted" style="font-size:12.5px;margin-right:2px">Shock:</span>' + Object.keys(SHOCKS).map(function (key) { return '<div class="chip" data-shock="' + key + '">' + SHOCKS[key].icon + ' ' + SHOCKS[key].short + '</div>'; }).join('') + '</div>' +
+    '<div class="pill" style="background:#1F1A17;color:#fff">1 Customer &nbsp;2 Shock&nbsp; <b>3 Plan</b></div></div>';
+  $('[data-top]').forEach(function (el) { el.outerHTML = TOP; });
+
+  // ---------- chat ----------
+  var SRC = {
+    ei: ['canada.ca · EI regular benefits', 'https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit.html'],
+    schedule: ['EI Act, Schedule I', 'https://laws.justice.gc.ca/eng/acts/E-5.6/section-sched218784-20210926.html'],
+    fund: ['CIRO · emergency fund', 'https://www.ciro.ca/node/28996'],
+    statcan: ['Statistics Canada 14-10-0342-01', 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410034201']
+  };
+  var QUESTIONS = [['last', 'How long does their money last?'], ['layoff', 'How long could the layoff last?'], ['why6', 'Why 6 months?'], ['cut', 'Why this spending cut?'], ['saving', 'How is the saving worked out?']];
+  var N = function (x) { return '<span class="n" title="from the rules engine">' + x + '</span>'; };
+  function answer(q) {
+    var P = plans(), sh = P.sh, b = P.base, r = fmtR(P.nothing.r);
+    if (q === 'last') {
+      st.focus = 'nothing';
+      if (P.wiped) return { t: 'The bill is ' + N(money(sh.oneOff)) + ' and they only have ' + N(money(M.B)) + ' saved, so savings can\'t pay it. The short-term plan spreads it over ' + N('12 months') + '.', s: [] };
+      if (b.r === Infinity) return { t: 'As long as they need: ' + N(money(b.inc)) + ' still comes in and only ' + N(money(b.spend)) + ' goes out each month.', s: [] };
+      return { t: (sh.job ? 'On EI they get ' : 'They get ') + N(money(b.inc)) + ' a month but spend ' + N(money(b.spend)) + '. That ' + N(money(b.gap)) + ' gap empties their ' + N(money(M.B)) + ' in ' + N(r + ' months') + '.', s: sh.job ? ['ei'] : [] };
+    }
+    if (q === 'layoff') {
+      st.focus = 'nothing';
+      if (!sh.job) return { t: 'This shock isn\'t a layoff, so there\'s no layoff length to estimate.', s: [] };
+      return { t: 'Nobody knows for sure, but there are two guides. The average job search in Canada is ' + N('22.8 weeks') + ', about ' + N('5.2 months') + ' (Statistics Canada, October 2026). In their region (' + N('2.9%') + ' unemployment), EI lasts up to ' + N('36 weeks') + ', about ' + N('8.3 months') + '. Their savings last only ' + N(r + ' months') + ', less than an average job search.', s: ['statcan', 'schedule'] };
+    }
+    if (q === 'why6') {
+      st.focus = 'long';
+      return { t: (sh.job ? 'The twist card says EI lasts ' + N(sh.dur + ' months') + ', so their money has to last that long. In real life EI lasts ' + N('14') + ' to ' + N('45 weeks') + ', depending on the region. ' : 'We check their money still lasts the next ' + N(sh.dur + ' months') + '. ') + 'The emergency fund is ' + N('6') + ' months of the ' + N(money(JOB_GAP)) + ' monthly gap on EI: ' + N(k(TARGET)) + ', in line with the usual ' + N('3–6') + ' months advice.', s: sh.job ? ['schedule', 'ei', 'fund'] : ['fund'] };
+    }
+    if (q === 'cut') {
+      st.focus = 'short';
+      if (P.wiped) return { t: 'For a one-off bill the plan doesn\'t cut spending. It spreads the ' + N(money(sh.oneOff)) + ' bill over ' + N('12') + ' months instead.', s: [] };
+      if (P.safe) return { t: 'They don\'t need a cut: their savings already last longer than the ' + N(sh.dur + ' months') + ' they need.', s: [] };
+      return { t: 'Flexible spending (card, cash and other transfers) is normally ' + N(money(M.disc)) + ' a month. Bills, insurance and loans are must-pays, so they stay. In their leanest months they spent only ' + N(money(M.lean)) + ', so going back to that level is something they\'ve already done.', s: [] };
+    }
+    st.focus = 'long'; var L = P.long, yrs = st.hitIn === 24 ? '2 years' : st.hitIn === 12 ? '1 year' : '6 months';
+    return { t: 'If they auto-save ' + N(money(st.save)) + ' every month for ' + N(yrs) + ', their savings grow from ' + N(money(M.B)) + ' to ' + N(money(L.saved)) + '. If the shock hits then, that lasts ' + N(fmtR(L.r) + ' months') + (L.r >= P.dur ? ', enough for the full ' + N(P.dur + ' months') + '.' : ', still ' + N((P.dur - L.r).toFixed(1) + ' months') + ' short.') + ' To last the full ' + N(P.dur + ' months') + ' they need ' + N(k(Math.max(0, P.base.gap) * P.dur + P.sh.oneOff)) + ' saved.', s: ['fund'] };
+  }
+  function pickQ(text) {
+    var t = text.toLowerCase();
+    if (/layoff|job search|how long could|find a job|unemploy/.test(t)) return 'layoff';
+    if (/6|six|why .*month|ei last/.test(t)) return 'why6';
+    if (/cut|spend less|lean|flexib/.test(t)) return 'cut';
+    if (/sav|fund|auto|payday|1,989|month.*put/.test(t)) return 'saving';
+    if (/last|runway|money|survive|run out/.test(t)) return 'last';
+    return null;
+  }
+  function chatHTML(big) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div style="display:flex;gap:10px;align-items:center"><span class="fab" style="position:static;box-shadow:none;padding:0;background:none;color:#1F1A17"><span class="spark" style="color:#fff">✦</span></span><div><div style="font-weight:700;font-size:' + (big ? 18 : 15) + 'px">Ask about this plan</div><div class="muted" style="font-size:11.5px">AI words it · numbers come from the engine</div></div></div>' +
+      '<div class="seg2" data-reveal><span class="on" data-r="0">Answer</span><span data-r="1">🔒 Numbers</span></div>' + '</div>' +
+      '<div class="msgs"></div>' +
+      '<div class="qchips">' + QUESTIONS.map(function (q) { return '<span class="qchip" data-q="' + q[0] + '">' + q[1] + '</span>'; }).join('') + '</div>' +
+      '<form class="ask"><input placeholder="Ask anything about this plan…"><button>↑</button></form>';
+  }
+  function addMsg(box, who, html, srcs) {
+    var msgs = box.querySelector('.msgs'), d = document.createElement('div');
+    d.className = 'msg ' + who; d.innerHTML = html;
+    if (srcs && srcs.length) d.innerHTML += '<div class="src">' + srcs.map(function (s) { return '<a href="' + SRC[s][1] + '" target="_blank">↗ ' + SRC[s][0] + '</a>'; }).join('') + '</div>';
+    if (who === 'a') d.innerHTML += '<div class="meta">✓ checked: no number was changed by the AI</div>';
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+  }
+  function ask(box, q, label) {
+    addMsg(box, 'u', label);
+    var t = addMsg(box, 'a', '<span class="typing"><i></i><i></i><i></i></span>');
+    t.querySelector('.meta').remove();
+    setTimeout(function () {
+      t.remove();
+      if (!q) { addMsg(box, 'a', 'I can only help with this customer\'s plan. Try <b>“How long could the layoff last?”</b>'); return; }
+      var a = answer(q); addMsg(box, 'a', a.t, a.s); render();
+      setTimeout(function () { st.focus = null; render(); }, 2600);
+    }, 700);
+  }
+  $('[data-chat]').forEach(function (box) {
+    box.innerHTML = chatHTML(box.hasAttribute('data-big'));
+    if (box.hasAttribute('data-inline')) {
+      var P = plans();
+      addMsg(box, 'a', 'Hi! I explain this plan in plain English. Every number you see comes from the rules engine, so I can\'t make one up. Tap a question or type your own.');
+    }
+    $('.qchip', box).forEach(function (c) { c.onclick = function () { ask(box, c.dataset.q, c.textContent); }; });
+    box.querySelector('form').onsubmit = function (e) { e.preventDefault(); var i = box.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; ask(box, pickQ(v), v); };
+    var rv = box.querySelector('[data-reveal]');
+    if (rv) $('span', rv).forEach(function (sp) { sp.onclick = function () { $('span', rv).forEach(function (x) { x.classList.toggle('on', x === sp); }); box.classList.toggle('reveal-ai', sp.dataset.r === '1'); }; });
+  });
+  $('[data-fab]').forEach(function (f) { f.onclick = function () { var d = f.parentNode.querySelector('.drawer'); d.classList.toggle('open'); f.style.display = d.classList.contains('open') ? 'none' : 'flex';
+    if (d.classList.contains('open') && !d._greeted) { d._greeted = true; addMsg(d, 'a', 'Hi! I explain this plan in plain English. Every number comes from the rules engine, so I can\'t make one up.'); }
+    if (!d.querySelector('.closeX')) { var x = document.createElement('div'); x.className = 'closeX'; x.textContent = '✕'; x.style.cssText = 'position:absolute;top:14px;right:16px;cursor:pointer;color:#8a7f78;font-size:14px'; x.onclick = function () { d.classList.remove('open'); f.style.display = 'flex'; }; d.appendChild(x); d.querySelector('.lock').style.marginRight = '24px'; }
+  }; });
+
+  // ---------- charts ----------
+  function raceChart(el, P) {
+    var w = el.clientWidth, h = +el.dataset.h, Nm = Math.max(12, P.dur + 6), lines = [];
+    function path(s, start, levDur) { var out = []; for (var m = 0; m <= Nm; m++) { var v = m === 0 ? start : (m <= P.dur ? start - s.gap * m : start - s.gap * P.dur + SURPLUS * (m - P.dur)); out.push(v); } return out; }
+    var nothing = path(P.nothing.s, P.nothing.s.left), short = path(P.short.s, P.short.s.left), long = path(P.long.s, P.long.s.left);
+    var all = nothing.concat(short, long, [0]), hi = Math.max.apply(null, all), lo = Math.min.apply(null, all);
+    var step = Math.max(10000, Math.ceil((hi - lo) / 5 / 10000) * 10000); hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+    var X = function (m) { return 50 + (w - 60) * m / Nm; }, Y = function (v) { return 10 + (h - 40) * (hi - v) / (hi - lo); };
+    var s = '<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">';
+    s += '<rect x="' + X(0) + '" y="10" width="' + (X(P.dur) - X(0)) + '" height="' + (h - 40) + '" fill="#F26B1D" opacity=".06" rx="6"/>';
+    for (var t = lo; t <= hi; t += step) { s += '<line x1="50" x2="' + (w - 10) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (t === 0 ? '#D93B3B' : '#EFE6DF') + '" stroke-width="' + (t === 0 ? 1.5 : 1) + '"/><text x="42" y="' + (Y(t) + 4) + '" font-size="11" fill="#9a8d84" text-anchor="end">' + (t === 0 ? '$0' : k(t).replace('.0K', 'K')) + '</text>'; }
+    if (lo < 0) s += '<rect x="50" y="' + Y(0) + '" width="' + (w - 60) + '" height="' + (Y(lo) - Y(0)) + '" fill="#D93B3B" opacity=".07"/><text x="' + (w - 14) + '" y="' + (Y(lo) - 10) + '" font-size="13" font-weight="800" letter-spacing=".12em" fill="#D93B3B" opacity=".55" text-anchor="end">IN DEBT</text>';
+    s += '<line x1="' + X(P.dur) + '" x2="' + X(P.dur) + '" y1="6" y2="' + (h - 28) + '" stroke="#1F1A17" stroke-dasharray="4 5" stroke-width="1.5"/><text x="' + (X(P.dur) + 6) + '" y="20" font-size="12" font-weight="600" fill="#1F1A17">needs to last ' + P.dur + ' mo</text>';
+    [[nothing, '#8a7f78', 'nothing', P.nothing.r], [short, '#F26B1D', 'short', P.short.r], [long, '#24406B', 'long', P.long.r]].forEach(function (L) {
+      var w2 = st.focus === L[2] ? 6 : 3.5, op = st.focus && st.focus !== L[2] ? .3 : 1;
+      s += '<polyline points="' + L[0].map(function (v, m) { return X(m).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '" fill="none" stroke="' + L[1] + '" stroke-width="' + w2 + '" opacity="' + op + '" stroke-linejoin="round" stroke-linecap="round" style="transition:all .3s"/>';
+      if (L[3] === 0) {} else if (L[3] < P.dur) s += '<circle cx="' + X(L[3]) + '" cy="' + Y(0) + '" r="6" fill="' + L[1] + '" stroke="#fff" stroke-width="3" opacity="' + op + '"/><text x="' + X(L[3]) + '" y="' + (Y(0) + 22) + '" font-size="12" font-weight="700" fill="' + L[1] + '" text-anchor="middle" opacity="' + op + '">' + fmtR(L[3]) + ' mo</text>';
+      else s += '<text x="' + (X(Nm) - 4) + '" y="' + (Y(L[0][Nm]) - 8) + '" font-size="12" font-weight="700" fill="' + L[1] + '" text-anchor="end" opacity="' + op + '">makes it ✓</text>';
+    });
+    [[nothing, '#8a7f78', 'nothing'], [short, '#F26B1D', 'short'], [long, '#24406B', 'long']].forEach(function (L) {
+      var mi = 0; L[0].forEach(function (u, j) { if (u < L[0][mi]) mi = j; }); var v = L[0][mi]; if (v >= 0) return;
+      var op = st.focus && st.focus !== L[2] ? .3 : 1, x = X(mi), y = Y(v), txt = k(v) + ' debt', tw = txt.length * 8.2 + 18;
+      s += '<g opacity="' + op + '" style="transition:opacity .3s"><circle cx="' + x + '" cy="' + y + '" r="7" fill="#C62828" stroke="#fff" stroke-width="3"/>' +
+        '<rect x="' + (x + 12) + '" y="' + (y - 14) + '" width="' + tw + '" height="28" rx="14" fill="#C62828"/>' +
+        '<text x="' + (x + 12 + tw / 2) + '" y="' + (y + 5) + '" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">' + txt + '</text></g>';
+    });
+    for (var i = 0; i <= Nm; i += 3) s += '<text x="' + X(i) + '" y="' + (h - 8) + '" font-size="11" fill="#9a8d84" text-anchor="middle">' + (i === 0 ? 'shock hits' : 'month ' + i) + '</text>';
+    el.innerHTML = s + '</svg>';
+  }
+  function bridge(P) {
+    var max = Math.max(P.dur * 1.15, P.long.r === Infinity ? P.dur : P.long.r, P.short.r === Infinity ? P.dur : P.short.r) || 1;
+    var cap = function (r) { return Math.min(r === Infinity ? max : r, max); };
+    $('.scr.active [data-b]').forEach(function (col) {
+      var H = col.clientHeight - 30, from = col.dataset.b === 'short' ? cap(P.nothing.r) : cap(P.short.r), to = col.dataset.b === 'short' ? cap(P.short.r) : cap(P.long.r);
+      var lo = Math.min(from, to), hi = Math.max(from, to), up = to >= from, col1 = col.dataset.b === 'short' ? '#F26B1D' : '#24406B';
+      var needY = H - P.dur / max * H;
+      col.innerHTML = '<div style="position:absolute;left:-14px;right:-14px;top:' + needY + 'px;border-top:2px dashed #1F1A17"></div>' +
+        '<div class="bridge-step" style="left:22%;right:22%;top:' + (H - from / max * H) + 'px;height:2px;background:#cfc4bb"></div>' +
+        '<div class="bridge-step" style="left:22%;right:22%;top:' + (H - hi / max * H) + 'px;height:' + Math.max(4, (hi - lo) / max * H) + 'px;background:' + (up ? col1 : '#D93B3B') + ';box-shadow:0 8px 20px ' + col1 + '33"></div>' +
+        '<div style="position:absolute;left:0;right:0;top:' + (H - hi / max * H - 30) + 'px;text-align:center;font-weight:800;font-size:20px;color:' + col1 + '">' + (up ? '+' : '−') + Math.abs(to - from).toFixed(1) + ' mo</div>' +
+        '<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12.5px;font-weight:600;color:' + col1 + '">' + (col.dataset.b === 'short' ? 'cut spending' : 'save the fund first') + '</div>';
+    });
+  }
+  // timeline (layout 4)
+  var tl = { m: null, timer: null };
+  function timeline(P) {
+    var el = document.querySelector('.scr.active .tl'); if (!el) return;
+    var w = el.clientWidth, h = 150, months = Math.max(P.long.months, 1), Nm = Math.min(60, Math.max(months + 3, 12));
+    var scr = document.querySelector('.scr.active [data-tlscrub]'); scr.max = Nm; if (tl.m === null) { tl.m = Math.min(months, Nm); } if (document.activeElement !== scr) scr.value = tl.m;
+    scr.style.setProperty('--p', (tl.m / Nm * 100) + '%');
+    var X = function (m) { return 10 + (w - 20) * m / Nm; };
+    var s = '<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">';
+    var Y = function (v) { return 120 - (v / (TARGET * 1.05)) * 100; };
+    var pts = []; for (var m = 0; m <= Nm; m++) pts.push(X(m) + ',' + Y(Math.min(TARGET, M.B + st.save * m)));
+    s += '<line x1="' + X(0) + '" x2="' + X(Nm) + '" y1="120" y2="120" stroke="#EFE6DF" stroke-width="2"/>';
+    s += '<line x1="' + X(0) + '" x2="' + X(Nm) + '" y1="' + Y(TARGET) + '" y2="' + Y(TARGET) + '" stroke="#24406B" stroke-dasharray="5 5"/><text x="' + X(0) + '" y="' + (Y(TARGET) - 8) + '" font-size="12" font-weight="600" fill="#24406B">Emergency fund ' + k(TARGET) + ' · lasts ' + P.dur + ' months</text>';
+    [[M.S, '1 month of spending'], [3 * M.F, '3 months of bills']].forEach(function (ms) { if (ms[0] > M.B) { var mm = Math.ceil((ms[0] - M.B) / st.save); if (mm <= Nm) s += '<circle cx="' + X(mm) + '" cy="' + Y(ms[0]) + '" r="5" fill="#fff" stroke="#F26B1D" stroke-width="3"/><text x="' + X(mm) + '" y="' + (Y(ms[0]) + 22) + '" font-size="11" fill="#6b605a" text-anchor="middle">' + ms[1] + '</text>'; } });
+    s += '<polygon points="' + X(0) + ',120 ' + pts.join(' ') + ' ' + X(Nm) + ',120" fill="#F26B1D" opacity=".1"/><polyline points="' + pts.join(' ') + '" fill="none" stroke="#F26B1D" stroke-width="4" stroke-linejoin="round"/>';
+    if (months <= Nm) s += '<g transform="translate(' + X(months) + ',' + Y(TARGET) + ')"><circle r="9" fill="#24406B"/><text y="4" font-size="11" fill="#fff" text-anchor="middle">✓</text></g><text x="' + X(months) + '" y="140" font-size="12" font-weight="700" fill="#24406B" text-anchor="middle">ready · month ' + months + '</text>';
+    s += '<line x1="' + X(tl.m) + '" x2="' + X(tl.m) + '" y1="4" y2="124" stroke="#1F1A17" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="' + X(tl.m) + '" cy="' + Y(Math.min(TARGET, M.B + st.save * tl.m)) + '" r="8" fill="#fff" stroke="#F26B1D" stroke-width="4"/>';
+    el.innerHTML = s + '</svg>';
+  }
+
+  // ---------- render ----------
+  function debtV(pl, wiped) {
+    var e = pl.end, neg = e < 0;
+    var cap = neg ? (wiped ? 'short for the bill' : 'in debt by ' + monthName(P_dur())) : 'left at month ' + P_dur();
+    return '<span class="debtv ' + (neg ? 'bad' : 'ok') + '"><b>' + (neg ? k(e) : '+' + k(e)) + '</b><small>' + cap + '</small></span>';
+  }
+  function P_dur() { return SHOCKS[st.shock].dur; }
+  function pill(g) { return '<span class="pillst ' + g.cls + '">' + g.txt + '</span>'; }
+  function render() {
+    var P = plans(), sh = P.sh;
+    if (tl.m === null) tl.m = Math.min(Math.max(P.long.months, 0), Math.min(60, Math.max(P.long.months + 3, 12)));
+    var V = {
+      shockLabel: sh.label, question: sh.q, needs: 'needs ' + P.dur + ' months',
+      r_nothing: fmtR(P.nothing.r), r_short: fmtR(P.short.r), r_long: fmtR(P.long.r),
+      pill_nothing: pill(P.nothing.g), pill_short: pill(P.short.g), pill_long: pill(P.long.g),
+      debt_nothing: debtV(P.nothing, P.wiped), debt_short: debtV(P.short), debt_long: debtV(P.long),
+      act_short: P.short.acts.map(function (a) { return '<div class="act s"><span class="ai">' + a.i + '</span><span>' + a.t + '</span></div>'; }).join(''),
+      act_long: P.long.acts.map(function (a) { return '<div class="act l"><span class="ai">' + a.i + '</span><span>' + a.t + '</span></div>'; }).join(''),
+      long_when: 'hits in ' + st.hitIn + ' months', long_when2: 'Saves ' + st.hitIn + ' months first', longLegend: 'Long term (shock hits in ' + (st.hitIn === 24 ? '2 years' : st.hitIn === 12 ? '1 year' : '6 months') + ')',
+      cutV: Math.round(st.cut) + '%' + (Math.abs(st.cut - LEAN_CUT * 100) < .5 ? ' · their lean month' : ''), saveV: money(st.save) + '/mo',
+      cutNote: 'Back to ' + money(M.disc * (1 - st.cut / 100)) + ' a month. Their own leanest months were ' + money(M.lean) + '.',
+      cutShort: 'Cut flexible spending', saveShort: 'Auto-save ' + money(st.save) + '/mo',
+      fundTxt: k(M.B) + ' of ' + k(TARGET), fundNote: '6 months of the ' + money(JOB_GAP) + ' EI gap · ready in ' + P.long.months + ' months (' + monthName(P.long.months) + ')',
+      tlHead: 'Saving ' + money(st.save) + ' a month, the fund is ready in ' + P.long.months + ' months',
+      tlEnd: 'month ' + Math.min(60, Math.max(P.long.months + 3, 12))
+    };
+    if (P.wiped || P.safe) { V.cutShort = P.wiped ? 'Spread the bill over 12 months' : 'No cut needed'; }
+    // timeline values
+    var bal = Math.min(TARGET, M.B + st.save * (tl.m || 0)), tr = scen(sh, {}, bal).r;
+    V.tlCap = (tl.m === 0 ? 'Today' : 'Month ' + tl.m + ' · ' + monthName(tl.m)) + ' · ' + k(bal) + ' saved';
+    $('.scr.active [data-k]').forEach(function (el) { if (V[el.dataset.k] !== undefined) el.innerHTML = V[el.dataset.k]; });
+    $('.scr.active input[data-s]').forEach(function (inp) { if (document.activeElement !== inp) inp.value = st[inp.dataset.s]; inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%'); });
+    $('[data-shock]').forEach(function (c) { c.classList.toggle('on', c.dataset.shock === st.shock); });
+    $('[data-hit] span').forEach(function (c) { c.classList.toggle('on', +c.dataset.h === st.hitIn); });
+    $('.scr.active [data-lever]').forEach(function (l) { var dis = (l.dataset.lever === 'cut' && (P.safe || (P.wiped && !(sh.pct < 1 || sh.bills > 0)))); l.style.opacity = dis ? .35 : 1; l.style.pointerEvents = dis ? 'none' : 'auto'; });
+    $('.scr.active [data-plan]').forEach(function (p) { p.classList.toggle('hl', st.focus === p.dataset.plan); });
+    $('.scr.active [data-bar]').forEach(function (b) {
+      var key = b.dataset.bar;
+      if (key === 'fund') { b.style.width = Math.min(100, M.B / TARGET * 100) + '%'; return; }
+      var r = P[key].r; b.style.width = Math.min(100, (r === Infinity ? P.dur : r) / P.dur * 100) + '%';
+      b.style.background = { bad: '#D93B3B', mid: '#F2B027', ok: '#2E9E5B' }[P[key].g.cls];
+    });
+    $('.scr.active [data-tang]').forEach(function (el) {
+      var p = el.dataset.p;
+      if (p === 'timeline') { tangSet(el, tr === Infinity ? 1 : tr / P.dur, 0, fmtR(tr), 'months'); return; }
+      var pl = P[p], frac = pl.r === Infinity ? 1 : pl.r / P.dur, owed = pl.r < P.dur ? -pl.end : 0;
+      tangSet(el, frac, owed, fmtR(pl.r));
+    });
+    $('.scr.active .pchart').forEach(function (el) { raceChart(el, P); });
+    if (document.querySelector('.scr.active [data-bridge]')) bridge(P);
+    timeline(P);
+  }
+
+  // ---------- wiring ----------
+  $('[data-shock]').forEach(function (c) { c.onclick = function () { st.shock = c.dataset.shock; st.save = needSave(); tl.m = null; render(); }; });
+  st.save = needSave();
+  $('[data-hit] span').forEach(function (c) { c.onclick = function () { st.hitIn = +c.dataset.h; render(); }; });
+  $('input[data-s]').forEach(function (inp) { inp.oninput = function () { st[inp.dataset.s] = +inp.value; if (inp.dataset.s === 'save') tl.m = null; render(); }; });
+  $('[data-tlscrub]').forEach(function (inp) { inp.oninput = function () { stopTl(); tl.m = +inp.value; render(); }; });
+  function stopTl() { if (tl.timer) { clearInterval(tl.timer); tl.timer = null; $('[data-tlplay]').forEach(function (b) { b.textContent = '▶ Play the saving'; }); } }
+  $('[data-tlplay]').forEach(function (b) { b.onclick = function () {
+    if (tl.timer) return stopTl();
+    var P = plans(), end = Math.min(60, Math.max(P.long.months + 3, 12)); tl.m = 0; render(); b.textContent = '❚❚ Pause';
+    tl.timer = setInterval(function () { if (tl.m >= Math.min(P.long.months, end)) return stopTl(); tl.m++; render(); }, Math.max(90, 3000 / Math.max(1, P.long.months)));
+  }; });
+
+  // ---------- switcher ----------
+  var scrs = $('.scr'), btns = $('#sw button[data-i]'), pick = document.getElementById('pick') || document.createElement('button'), cur = 0, picked = null;
+  function fit() {
+    var TOPH = 46, s = Math.min(window.innerWidth / 1280, (window.innerHeight - TOPH) / 800), scr = scrs[cur];
+    scr.style.transform = 'scale(' + s + ')'; scr.style.left = ((window.innerWidth - 1280 * s) / 2) + 'px'; scr.style.top = (TOPH + (window.innerHeight - TOPH - 800 * s) / 2) + 'px';
+  }
+  function show(i) {
+    stopTl(); cur = (i + scrs.length) % scrs.length;
+    scrs.forEach(function (s, j) { s.classList.toggle('active', j === cur); });
+    btns.forEach(function (b, j) { b.classList.toggle('on', j === cur); });
+    pick.classList.toggle('done', picked === cur); pick.textContent = picked === cur ? '✓ Picked' : '✓ Pick this one';
+    fit(); render();
+  }
+  btns.forEach(function (b) { b.onclick = function () { show(+b.dataset.i); }; });
+  pick.onclick = function () { picked = cur; show(cur); if (window.brainstorm) window.brainstorm.choice('plan-' + scrs[cur].dataset.v, { text: btns[cur].textContent }); };
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key >= '1' && e.key <= '5') show(+e.key - 1);
+  });
+  window.addEventListener('resize', fit);
+  show(0);
+})();
+</script>
+</body></html>

@@ -32,6 +32,8 @@
   --violet: #7c3aed;
   --violet-ink: #6d28d9;
   --violet-soft: rgba(124, 58, 237, 0.1);
+  --plan-long: #24406b;
+  --plan-long-soft: #eef3fa;
   /* glass */
   --glass: rgba(255, 255, 255, 0.62);
   --glass-strong: rgba(255, 255, 255, 0.82);
@@ -73,6 +75,8 @@
   --violet: #8b5cf6;
   --violet-ink: #c4b5fd;
   --violet-soft: rgba(139, 92, 246, 0.16);
+  --plan-long: #8fb0e6;
+  --plan-long-soft: rgba(143, 176, 230, 0.14);
   --glass: rgba(255, 255, 255, 0.06);
   --glass-strong: rgba(24, 35, 63, 0.86);
   --glass-border: rgba(255, 255, 255, 0.14);
@@ -111,6 +115,8 @@
   --color-violet: var(--violet);
   --color-violet-ink: var(--violet-ink);
   --color-violet-soft: var(--violet-soft);
+  --color-plan-long: var(--plan-long);
+  --color-plan-long-soft: var(--plan-long-soft);
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
   --color-glass-border: var(--glass-border);

@@ -1,0 +1,3 @@
+/* 🔒 Numbers: grey the AI's wording, outline every number that came from the engine. */
+.coach-reveal .coach-a { color: var(--muted); }
+.coach-reveal .coach-n { box-shadow: 0 0 0 2px var(--good); background: var(--good-soft); color: var(--good-text); }

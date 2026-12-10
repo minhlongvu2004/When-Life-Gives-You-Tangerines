@@ -1,0 +1,84 @@
+/* Shared tangerine: juice when they have money, "Rot & flies" when they are in debt.
+   Ported from docs/superpowers/specs/prototypes/shock-final.html (rot effect only). */
+.tg { position: relative; flex: none; width: var(--ts); height: var(--ts); }
+.tg .tg-sink, .tg .tg-sinker, .tg .tg-body, .tg .tg-fx { position: absolute; inset: 0; }
+.tg .tg-sinker { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: 50% 58%; }
+.tg .tg-body { transition: filter 0.7s; }
+.tg .tg-peel {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 38% 30%, #fff3ea, #fbdcc6 70%, #f5c9ac);
+  box-shadow: inset 0 -6px 18px #e4570f22, 0 14px 40px #f26b1d26;
+}
+:root[data-theme="dark"] .tg .tg-peel { background: radial-gradient(circle at 38% 30%, #4a3326, #3a281e 70%, #2c1f18); }
+.tg .tg-juice {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 38% 0%, #ffb067, #f26b1d 55%, #c94a0a);
+  transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tg .tg-juice::before {
+  content: ""; position: absolute; left: -10%; right: -10%; top: -6px; height: 12px;
+  border-radius: 50%; background: #ff9a55; opacity: 0.9;
+}
+.tg .tg-gloss { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 32% 24%, #ffffffaa, #ffffff00 34%); pointer-events: none; }
+.tg .tg-leaf {
+  position: absolute; left: 52%; top: -7%; width: 22%; height: 22%;
+  background: linear-gradient(135deg, #6cc070, #2f8a3e); border-radius: 0 100% 0 100%;
+  transform: rotate(-18deg); transform-origin: 0% 100%;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.8s;
+}
+.tg .tg-stem { position: absolute; left: 48%; top: -3%; width: 5%; height: 8%; background: #5b3a1e; border-radius: 3px; }
+.tg svg.tg-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tg .tg-wrinkles { opacity: 0; transition: opacity 0.8s; }
+.tg .tg-wrinkles path { fill: none; stroke: #5a3a1a; stroke-width: 2; stroke-linecap: round; }
+.tg .tg-spots circle { fill: #5a3214; }
+.tg [data-t] { opacity: 0; transition: opacity 0.45s, transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tg [data-t].on { opacity: 1; }
+.tg .tg-mold {
+  position: absolute; border-radius: 50%; transform: scale(0.2); filter: blur(0.6px);
+  background: radial-gradient(circle, #e3ebd6 0%, #b5c79e 45%, #8fa77a80 65%, transparent 72%);
+}
+.tg .tg-mold.on { transform: scale(1); }
+.tg .tg-fx { pointer-events: none; }
+.tg .tg-fly {
+  position: absolute; left: 50%; top: 45%; width: calc(var(--ts) * 0.14); height: calc(var(--ts) * 0.14);
+  min-width: 9px; min-height: 9px; margin: calc(var(--ts) * -0.07) 0 0 calc(var(--ts) * -0.07);
+}
+.tg .tg-fly svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tg .tg-fly .w { fill: #cfe3f5; fill-opacity: 0.85; stroke: #7d93a8; stroke-width: 0.8; transform-origin: 12px 11px; animation: tg-buzz 0.09s infinite alternate; }
+.tg .tg-fly .b { fill: #2a2420; }
+.tg .tg-fly .e { fill: #a3242a; }
+.tg .tg-fly.on { --r: calc(var(--r0, 0.6) * (1 - 0.4 * var(--lv))); animation: tg-orbit var(--d, 2.4s) linear infinite; }
+.tg .tg-stink { position: absolute; top: -30%; width: 12%; height: 34%; }
+.tg .tg-stink svg { width: 100%; height: 100%; overflow: visible; }
+.tg .tg-stink path { fill: none; stroke: #7e9a5e; stroke-width: 4; stroke-linecap: round; }
+.tg .tg-stink.on svg { animation: tg-stinkup 1.8s infinite ease-out; }
+.tg .tg-num { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; pointer-events: none; transition: opacity 0.3s, color 0.3s; }
+.tg .tg-num b { display: block; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.tg .tg-num small { display: block; font-size: max(10px, calc(var(--ts) * 0.085)); opacity: 0.85; margin-top: 2px; }
+.tg.hit { animation: tg-wobble 0.75s ease-out; }
+
+/* in debt: Rot & flies, stronger with --lv (0..1) */
+.tg.debt .tg-peel { background: radial-gradient(circle at 38% 30%, #f7b27e, #e07a38 60%, #b4561e); }
+.tg.debt .tg-sinker { transform: scale(calc(1 - 0.66 * var(--lv))) rotate(calc(-14deg * var(--lv))); }
+.tg.debt .tg-num { opacity: clamp(0, calc((0.42 - var(--lv)) * 5), 1); }
+.tg.debt .tg-body { filter: saturate(calc(1 - 0.8 * var(--lv))) sepia(calc(0.25 + 0.55 * var(--lv))) brightness(calc(0.95 - 0.45 * var(--lv))); }
+.tg.debt .tg-wrinkles { opacity: calc(0.3 + 0.7 * var(--lv)); }
+.tg.debt .tg-wrinkles path { stroke-width: calc(2px + 2px * var(--lv)); }
+.tg.debt .tg-leaf { background: linear-gradient(135deg, #a88457, #5e4322); transform: rotate(calc(-18deg + 110deg * var(--lv))) translate(calc(-20% * var(--lv)), calc(15% * var(--lv))); }
+
+@keyframes tg-wobble {
+  0% { transform: rotate(0); } 15% { transform: rotate(-9deg) scale(1.06); } 35% { transform: rotate(7deg); }
+  55% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } 100% { transform: rotate(0); }
+}
+@keyframes tg-buzz { from { transform: scaleY(1); } to { transform: scaleY(0.55); } }
+@keyframes tg-stinkup { 0% { transform: translateY(10px); opacity: 0; } 30% { opacity: 0.9; } 100% { transform: translateY(-22px); opacity: 0; } }
+@keyframes tg-orbit {
+  from { transform: rotate(var(--a0, 0deg)) translateX(calc(var(--ts) * var(--r, 0.6))) rotate(calc(-1 * var(--a0, 0deg))) translateY(0); }
+  25% { transform: rotate(calc(var(--a0, 0deg) + 90deg)) translateX(calc(var(--ts) * var(--r, 0.6))) rotate(calc(-1 * var(--a0, 0deg) - 90deg)) translateY(-6px); }
+  50% { transform: rotate(calc(var(--a0, 0deg) + 180deg)) translateX(calc(var(--ts) * var(--r, 0.6))) rotate(calc(-1 * var(--a0, 0deg) - 180deg)) translateY(3px); }
+  75% { transform: rotate(calc(var(--a0, 0deg) + 270deg)) translateX(calc(var(--ts) * var(--r, 0.6))) rotate(calc(-1 * var(--a0, 0deg) - 270deg)) translateY(-4px); }
+  to { transform: rotate(calc(var(--a0, 0deg) + 360deg)) translateX(calc(var(--ts) * var(--r, 0.6))) rotate(calc(-1 * var(--a0, 0deg) - 360deg)) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg.hit, .tg .tg-fly.on, .tg .tg-stink.on svg, .tg .tg-fly .w { animation: none; }
+}

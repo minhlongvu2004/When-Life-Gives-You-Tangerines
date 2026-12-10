@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { answer, ASK_SCHEMA, sanitizeMode, sanitizeQuestion, sanitizeShock, type Answer } from "@/lib/ask";
-import { chat, CHAT_SCHEMA, type ChatTurn } from "@/lib/chat";
+import { answer, ASK_SCHEMA, sanitizeMode, sanitizePlanOptions, sanitizeQuestion, sanitizeShock, type Answer } from "@/lib/ask";
+import { CHAT_SCHEMA, typedAnswer, type ChatTurn } from "@/lib/chat";
 import { getCachedExplanation, getMetricsRow, getMetricsRowFromFile, saveExplanation } from "@/lib/db";
 import { geminiJson } from "@/lib/gemini";
 import { clientIp, rateLimited } from "@/lib/rateLimit";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const RULES_VERSION = process.env.RULES_VERSION ?? "v1";
 // Bump when buildAskPrompt() or a template changes, so old wording is never served from the cache.
-const ASK_PROMPT_VERSION = "a1";
+const ASK_PROMPT_VERSION = "a2";
 const MAX_TEXT = 300;
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
   const mode = sanitizeMode(b.mode);
   const q = sanitizeQuestion(b.q);
   const typed = typeof b.text === "string" ? b.text.trim().slice(0, MAX_TEXT) : "";
+  const opts = sanitizePlanOptions(b); // the Plan screen's sliders: cut, save, hitIn
   if (id === null || !shock || !mode || (!q && !typed)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
 
   // The server recomputes everything. The browser only says WHICH customer, WHAT shock and WHICH question.
@@ -53,21 +54,17 @@ export async function POST(req: Request) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   // A typed question: Gemini reads the whole page (numbers behind slots) and answers freely. Not cached.
+  // With no key, or a reply that fails the checks, the closest preset answers from the engine instead.
   if (typed) {
-    const reply = await chat(typed, sanitizeHistory(b.history), metrics, shock, mode, apiKey ? geminiJson({ apiKey, model: GEMINI_MODEL, schema: CHAT_SCHEMA }) : null);
-    return NextResponse.json(
-      reply ?? {
-        segments: [{ text: "I couldn't answer that just now. Try asking again, or tap one of the suggested questions." }],
-        sources: [],
-        source: "unavailable",
-      },
-    );
+    const call = apiKey ? geminiJson({ apiKey, model: GEMINI_MODEL, schema: CHAT_SCHEMA }) : null;
+    const reply = await typedAnswer(typed, sanitizeHistory(b.history), metrics, shock, mode, call, opts);
+    return NextResponse.json({ segments: reply.segments, sources: reply.sources, source: reply.source });
   }
   if (!q) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   // Database down: answer from the template only (no Gemini, no cache).
-  if (!dbUp) return NextResponse.json(strip(await answer(q, metrics, shock, mode, null)));
+  if (!dbUp) return NextResponse.json(strip(await answer(q, metrics, shock, mode, null, opts)));
 
-  const key = createHash("sha256").update(JSON.stringify(["ask", id, shock, mode, q, RULES_VERSION, ASK_PROMPT_VERSION, GEMINI_MODEL])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify(["ask", id, shock, mode, q, opts, RULES_VERSION, ASK_PROMPT_VERSION, GEMINI_MODEL])).digest("hex");
   try {
     const cached = await getCachedExplanation(key);
     if (cached) return NextResponse.json(cached);
@@ -75,7 +72,7 @@ export async function POST(req: Request) {
     console.error("ask cache read failed", e); // the cache is optional
   }
 
-  const result = await answer(q, metrics, shock, mode, apiKey ? geminiJson({ apiKey, model: GEMINI_MODEL, schema: ASK_SCHEMA }) : null);
+  const result = await answer(q, metrics, shock, mode, apiKey ? geminiJson({ apiKey, model: GEMINI_MODEL, schema: ASK_SCHEMA }) : null, opts);
   if (result.rejected) console.warn(`ask: using template (${result.rejected})`);
   const out = strip(result);
   // Only Gemini answers are worth saving. A template should be retried next time.

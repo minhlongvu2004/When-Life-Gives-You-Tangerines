@@ -2,10 +2,10 @@
 // and writes with slot tokens only. A reply is accepted only if it has no digit and uses only known slots.
 // (The five preset questions live in ask.ts and never need a model.)
 
-import { AVG_SEARCH_DATE, AVG_SEARCH_WEEKS, eiWeeksFullTime, SOURCES, toSegments, type Segment } from "./ask";
+import { answer, AVG_SEARCH_DATE, AVG_SEARCH_WEEKS, eiWeeksFullTime, matchPreset, SOURCES, toSegments, type Answer, type Segment } from "./ask";
 import { money, scenario, type Metrics, type Mode, type Shock } from "./engine";
 import type { ModelCall } from "./gemini";
-import { compact, planCards, type PlanCard } from "./planCards";
+import { compact, hitInText, planCards, type PlanCard, type PlanOptions } from "./planCards";
 
 type SourceId = keyof typeof SOURCES;
 const TOKEN = /\{(\w+)\}/g;
@@ -18,8 +18,8 @@ export interface PageFacts {
   page: string; // what the screen shows, written with slot tokens
 }
 
-export function pageFacts(m: Metrics, shock: Shock, mode: Mode): PageFacts {
-  const c = planCards(m, shock, mode);
+export function pageFacts(m: Metrics, shock: Shock, mode: Mode, opts: PlanOptions = {}): PageFacts {
+  const c = planCards(m, shock, mode, opts);
   const sc = scenario(m, shock, mode);
   const g = c.facts.fund;
   const dur = shock.durationMonths;
@@ -42,15 +42,19 @@ export function pageFacts(m: Metrics, shock: Shock, mode: Mode): PageFacts {
     ["one_off", money(c.oneOff), "one-off cost at the start of the shock (zero if none)"],
     ["runway_nothing", months1(c.nothing.runway), "months savings last if they do nothing"],
     ["runway_short", months1(c.short.runway), "months savings last with the short-term plan"],
-    ["runway_long", c.long.runway === undefined ? "n/a" : months1(c.long.runway), "months savings last with the long-term plan (n/a if blocked)"],
+    ["runway_long", c.long.runway === undefined ? "n/a" : months1(c.long.runway), "months savings last with the long-term plan, if the shock hits after the saving"],
     ["short_nothing", short(c.nothing.runway), "months short of the duration, do nothing"],
     ["short_short", short(c.short.runway), "months short of the duration, short-term plan"],
     ["short_long", short(c.long.runway), "months short of the duration, long-term plan"],
-    ["cut_target", money(m.disc * (1 - c.facts.leanCut)), "flexible spending the short-term plan allows per month"],
-    ["cut_pct", `${Math.round(c.facts.leanCut * 100)}%`, "share of flexible spending cut (lean-month rule, kept between 10% and 50%)"],
-    ["fund_target", compact(g.target), "emergency fund target"],
-    ["save_monthly", money(c.facts.save), "monthly auto-save of the long-term plan"],
-    ["fund_months", String(c.facts.whenMonths ?? ""), "months to reach the fund target"],
+    ["cut_target", money(m.disc * (1 - c.facts.cut)), "flexible spending the short-term plan allows per month"],
+    ["cut_pct", `${Math.round(c.facts.cut * 100)}%`, "share of flexible spending cut (slider; opens on their lean month, kept between 10% and 50%)"],
+    ["fund_target", compact(g.target), "emergency fund target (6 months of the EI gap, shown as context)"],
+    ["save_monthly", money(c.facts.save), "monthly auto-save of the long-term plan (slider)"],
+    ["hit_in", hitInText(c.facts.hitIn), "how long they save before the shock hits in the long-term plan"],
+    ["saved_at_hit", compact(c.facts.savedAtHit), "savings when the shock hits in the long-term plan"],
+    ["makes_it_save", money(c.facts.makesItSave), "smallest monthly saving that makes the long-term plan last the duration"],
+    ["freeable", money(c.facts.freeable.total), "most they could put aside each month: what's left over plus cutting flexible spending by half"],
+    ["fund_months", String(c.facts.fundMonths ?? ""), "months of saving to fill the emergency fund"],
     ["search_weeks", String(AVG_SEARCH_WEEKS), `average job search in Canada, weeks (Statistics Canada, ${AVG_SEARCH_DATE})`],
     ["ei_weeks", String(eiWeeksFullTime(m.unemp)), "weeks of EI for a full-time worker in their region (EI Act Schedule I)"],
     ["ei_pct", `${Math.round(shock.incomePct * 100)}%`, "share of usual income the shock leaves"],
@@ -75,9 +79,9 @@ export function pageFacts(m: Metrics, shock: Shock, mode: Mode): PageFacts {
     "The three cards answer one question: if the shock hits, how long does their money last (runway = savings ÷ (spending − income)).",
     cardLine("Do nothing", c.nothing, "runway_nothing", "short_nothing"),
     cardLine("Short term", c.short, "runway_short", "short_short"),
-    cardLine("Long term (build the emergency fund first, then the shock hits)", c.long, "runway_long", "short_long"),
+    cardLine("Long term (auto-save {save_monthly} every month; the shock hits after {hit_in})", c.long, "runway_long", "short_long"),
     "Short-term cut rule: go back to the customer's own lean month of flexible spending, never less than a 10% cut and never more than 50%. The loan payment is paused if a loan is running.",
-    "Emergency fund rule: the larger of 6 months of the monthly gap on EI, 3 months of fixed costs, and one month of spending. Half of the monthly surplus is saved (plus a 10% trim of flexible spending when that is faster).",
+    "Long-term rule: they auto-save a fixed amount every month (a slider, opening on the smallest amount that makes it), and the shock hits after 6 months, 1 year or 2 years. Their savings then are today's savings plus the months of saving. The emergency fund target is the larger of 6 months of the monthly gap on EI, 3 months of fixed costs, and one month of spending.",
     "Reference: a typical EI claim lasts 14 to 45 weeks depending on the region's unemployment rate. Sources you may cite: ei (canada.ca EI benefits), schedule (EI Act Schedule I), fund (CIRO emergency fund), statcan (average weeks unemployed).",
   ].join("\n");
   return { slots, table, page };
@@ -155,9 +159,10 @@ export async function chat(
   shock: Shock,
   mode: Mode,
   call: ModelCall | null,
+  opts: PlanOptions = {},
 ): Promise<ChatAnswer | null> {
   if (!call) return null;
-  const f = pageFacts(m, shock, mode);
+  const f = pageFacts(m, shock, mode, opts);
   try {
     const checked = checkChat(await call(buildChatPrompt(f, text, history)), f.slots);
     if (!checked.ok) return null;
@@ -165,4 +170,26 @@ export async function chat(
   } catch {
     return null;
   }
+}
+
+export const OFF_TOPIC = "I can only help with this plan. Try “How long could the layoff last?”";
+
+/**
+ * A typed question never dead-ends: the model answers if it can; otherwise the closest preset answers from the
+ * engine's template; otherwise a short pointer to a question that can be answered.
+ */
+export async function typedAnswer(
+  text: string,
+  history: ChatTurn[],
+  m: Metrics,
+  shock: Shock,
+  mode: Mode,
+  call: ModelCall | null,
+  opts: PlanOptions = {},
+): Promise<ChatAnswer | Answer> {
+  const reply = await chat(text, history, m, shock, mode, call, opts);
+  if (reply) return reply;
+  const q = matchPreset(text);
+  if (q) return answer(q, m, shock, mode, null, opts);
+  return { segments: [{ text: OFF_TOPIC }], sources: [], source: "template" };
 }

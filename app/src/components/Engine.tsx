@@ -6,10 +6,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadDetail, loadFindings, loadMetrics, monthRows, usePromise, type AccountDetail } from "@/lib/data";
 import { NO_SHOCK, type Mode, type Shock } from "@/lib/engine";
-import { nowYM } from "@/lib/whatif/scenarios";
 import { effectiveShock } from "@/lib/planCards";
+import { nowYM } from "@/lib/whatif/scenarios";
 import { isShock, SHOCK_PRESETS } from "@/lib/shocks";
-import { AskPanel } from "./AskPanel";
 import { StepCustomer, StepPlan, StepShock, type Peers } from "./guided";
 
 const FIFTHS = ["lowest", "low", "middle", "high", "highest"];
@@ -156,10 +155,13 @@ export function Engine() {
               all={all}
               onNext={() => setStep(2)}
             />}
-          {step === 2 && <StepPlan m={m} mode={mode} shock={shock} start={start} now={now} />}
+          {step === 2 && <StepPlan m={m} mode={mode} shock={shock} start={start} now={now} onBack={() => {
+            // the plan ran on the default layoff when no twist was picked: keep showing that one
+            setShock(effectiveShock(shock));
+            setStep(1);
+          }} />}
         </motion.div>
       </AnimatePresence>
-      {step === 2 && <AskPanel m={m} shock={effectiveShock(shock)} mode={mode} />}
     </div>
   );
 }

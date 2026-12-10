@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodeMetrics, NO_SHOCK, type MetricsFile } from "./engine";
-import { answer, answerTemplate, checkAnswer, eiWeeksFullTime, QUESTIONS, sanitizeMode, sanitizeQuestion, sanitizeShock, toSegments, type QuestionId } from "./ask";
+import { answer, answerTemplate, checkAnswer, eiWeeksFullTime, matchPreset, QUESTIONS, sanitizeMode, sanitizePlanOptions, sanitizeQuestion, sanitizeShock, toSegments, type QuestionId } from "./ask";
 
 const root = join(__dirname, "..", "..");
 const metrics = decodeMetrics(JSON.parse(readFileSync(join(root, "public", "data", "metrics.json"), "utf8")) as MetricsFile);
@@ -15,6 +15,13 @@ type Shock = typeof JOB;
 
 const plain = (q: QuestionId, id: number, s: Shock) => {
   const t = answerTemplate(q, get(id), s, "judge");
+  return toSegments(t.text, t.slots)
+    .map((x) => ("num" in x ? x.num : x.text))
+    .join("");
+};
+
+const plainOpts = (q: QuestionId, id: number, s: Shock, o: Parameters<typeof answerTemplate>[4]) => {
+  const t = answerTemplate(q, get(id), s, "judge", o);
   return toSegments(t.text, t.slots)
     .map((x) => ("num" in x ? x.num : x.text))
     .join("");
@@ -47,11 +54,34 @@ describe("ask answers", () => {
     expect(plain("cut", 76493, JOB)).toContain("capped at 50%");
     expect(plain("cut", 43402, JOB)).toMatch(/^They don't need a cut/);
   });
-  it("saving answer for 52783 and blocked 76493", () => {
-    expect(plain("saving", 52783, JOB)).toContain("Together that's $1,989 a month, reaching $57.3K in 19 months.");
-    expect(plain("saving", 76493, JOB)).toBe(
-      "They can't save yet: they spend $3,888 a month more than they earn. Pausing the $4,857 loan payment is the first step.",
+  it("saving answer follows the new long-term rule", () => {
+    expect(plain("saving", 52783, JOB)).toBe(
+      "If they auto-save $3,110 every month for 1 year, their savings grow from $20,056 to $57.4K. If the shock hits then, that lasts 6.0 months, enough for the full 6 months.",
     );
+    expect(plain("saving", 76493, JOB)).toContain("$3,888 a month more than they earn");
+    expect(plain("saving", 43402, JOB)).toMatch(/^They don't need to save for this/);
+  });
+  it("answers quote the sliders", () => {
+    const t = answerTemplate("saving", get(52783), JOB, "judge", { save: 2000, hitIn: 12 });
+    expect(Object.values(t.slots)).toContain("$2,000");
+    expect(Object.values(t.slots)).toContain("4.6");
+    expect(Object.values(answerTemplate("cut", get(52783), JOB, "judge", { cut: 0.5 }).slots)).toContain("$8,742");
+    expect(plainOpts("saving", 52783, JOB, { save: 20000 })).toContain("more than they can free up");
+  });
+  it("sanitizePlanOptions clamps and drops junk", () => {
+    expect(sanitizePlanOptions({ cut: 9, save: -1, hitIn: 7 })).toEqual({ cut: 0.5, save: 0 });
+    expect(sanitizePlanOptions({ cut: 0.2, save: 1500, hitIn: 24 })).toEqual({ cut: 0.2, save: 1500, hitIn: 24 });
+    expect(sanitizePlanOptions({ cut: "x", save: NaN })).toEqual({});
+    expect(sanitizePlanOptions(null)).toEqual({});
+  });
+  it("matchPreset maps a typed question to a preset", () => {
+    expect(matchPreset("how long could they be unemployed?")).toBe("layoff");
+    expect(matchPreset("How long could the layoff last?")).toBe("layoff");
+    expect(matchPreset("why 6 months?")).toBe("why6");
+    expect(matchPreset("can they spend less?")).toBe("cut");
+    expect(matchPreset("how does the auto-save work")).toBe("saving");
+    expect(matchPreset("how long does the money last")).toBe("last");
+    expect(matchPreset("what's the weather")).toBeNull();
   });
   it("sanitizeQuestion accepts only the five ids", () => {
     expect(["last", "layoff", "why6", "cut", "saving"].map(sanitizeQuestion)).toEqual(["last", "layoff", "why6", "cut", "saving"]);

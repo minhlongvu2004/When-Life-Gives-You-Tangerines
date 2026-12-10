@@ -4,7 +4,7 @@
 
 import { money, scenario, type Metrics, type Mode, type Shock } from "./engine";
 import type { ModelCall } from "./gemini";
-import { compact, LEAN_CUT_MAX, planCards } from "./planCards";
+import { compact, HIT_INS, hitInText, LEAN_CUT_MAX, LEAN_CUT_MIN, planCards, type HitIn, type PlanOptions } from "./planCards";
 
 export type QuestionId = "last" | "layoff" | "why6" | "cut" | "saving";
 
@@ -61,8 +61,8 @@ function make(text: string, all: Record<string, string>, sources: SourceId[] = [
   return { text, slots, sources };
 }
 
-export function answerTemplate(q: QuestionId, m: Metrics, shock: Shock, mode: Mode): AnswerTemplate {
-  const c = planCards(m, shock, mode);
+export function answerTemplate(q: QuestionId, m: Metrics, shock: Shock, mode: Mode, opts: PlanOptions = {}): AnswerTemplate {
+  const c = planCards(m, shock, mode, opts);
   const sc = scenario(m, shock, mode);
   const f = c.facts;
   const g = f.fund;
@@ -95,12 +95,16 @@ export function answerTemplate(q: QuestionId, m: Metrics, shock: Shock, mode: Mo
     overspend: money(Math.max(0, -g.surplus)),
     loan: money(m.P),
     surplus: money(g.surplus),
-    half: money(g.monthly),
-    slow_months: String(g.monthsToGoal ?? ""),
-    trim_pct: "10%",
-    trim: money(Math.max(0, g.fastMonthly - g.monthly)),
     monthly_save: money(f.save),
-    goal_months: String(f.whenMonths ?? ""),
+    hit_in: hitInText(f.hitIn),
+    savings_now: money(m.B),
+    saved_at_hit: compact(f.savedAtHit),
+    runway_long: months1(c.long.runway),
+    short_long: c.long.runway == null ? "0.0" : Math.max(0, dur - c.long.runway).toFixed(1),
+    makes_it_save: money(f.makesItSave),
+    freeable: money(f.freeable.total),
+    cut_pct: `${Math.round(f.cut * 100)}%`,
+    cut_target: money(m.disc * (1 - f.cut)),
   };
 
   if (q === "last") {
@@ -151,7 +155,7 @@ export function answerTemplate(q: QuestionId, m: Metrics, shock: Shock, mode: Mo
       : g.targetReason.startsWith("3 months")
         ? "The emergency fund is {fund_mult} months of fixed costs ({fixed} a month): {goal_target}, in line with the usual {advice} months advice."
         : "The emergency fund is one month of spending: {goal_target}.";
-    const short = f.longState === "saving" && (c.long.state === "mid" || c.long.state === "bad");
+    const short = g.target < Math.max(sc.gap, 0) * dur + sc.oneOff;
     const fundMult = g.targetReason.startsWith("enough") ? "6" : "3";
     return make(
       `${intro} ${reason}${short ? " This twist is longer than the fund covers, so the fund alone falls short." : ""}`,
@@ -172,33 +176,31 @@ export function answerTemplate(q: QuestionId, m: Metrics, shock: Shock, mode: Mo
     if (f.capped)
       return make(
         lead +
-          "Their leanest months dropped to {lean}, which isn't realistic to keep up, so the cut is capped at {cap}, about what a typical customer's lean month looks like.",
+          "Their leanest months dropped to {lean}, which isn't realistic to keep up, so the cut is capped at {cap}, about what a typical customer's lean month looks like." +
+          " At a {cut_pct} cut they spend {cut_target} a month.",
         all,
       );
-    return make(lead + "In their leanest months they spent only {lean}, so going back to that level is something they've already done.", all);
+    return make(
+      lead + "In their leanest months they spent only {lean}, so going back to that level is something they've already done. At a {cut_pct} cut they spend {cut_target} a month.",
+      all,
+    );
   }
 
-  // saving
-  if (f.longState === "funded") return make("They don't need to save more: their {savings} already covers the {goal_target} goal.", { ...all, savings: money(m.B) });
-  if (f.longState === "blocked") {
-    if (g.surplus <= 0)
-      return make(
-        "They can't save yet: they spend {overspend} a month more than they earn." + (m.P > 0 ? " Pausing the {loan} loan payment is the first step." : ""),
-        all,
-      );
-    return make("Saving at today's pace would take {goal_months} months, too long to count on.", { ...all, goal_months: String(g.monthsToGoal ?? "") });
-  }
-  if (g.surplus <= 0)
+  // saving: auto-save every month, then the shock hits in 6 months, 1 year or 2 years
+  if (f.longState === "covered" && f.save === 0)
+    return make(`They don't need to save for this: their savings already last through the {dur} months${c.oneOff > 0 ? ", bill included" : ""}.`, all);
+  if (f.longState === "blocked" && f.save === 0)
     return make(
-      "They spend {overspend} a month more than they earn, so the plan first trims flexible spending to close the gap, then saves {monthly_save} a month, reaching {goal_target} in {goal_months} months.",
+      "They can't save yet: they spend {overspend} a month more than they earn." + (m.P > 0 ? " Pausing the {loan} loan payment is the first step." : ""),
       all,
     );
-  if (f.useFast)
-    return make(
-      "They have {surplus} left over each month. Saving half ({half}) would take {slow_months} months, so the plan adds a {trim_pct} trim of flexible spending ({trim}). Together that's {monthly_save} a month, reaching {goal_target} in {goal_months} months.",
-      all,
-    );
-  return make("They save half of the {surplus} left over each month: {half}, reaching {goal_target} in {goal_months} months.", all);
+  const result =
+    c.long.runway === null || (c.long.runway ?? 0) >= dur
+      ? " If the shock hits then, that lasts {runway_long} months, enough for the full {dur} months."
+      : " If the shock hits then, that lasts {runway_long} months, still {short_long} months short. To make it they need {makes_it_save} a month.";
+  const over = f.overspend > 0 ? " They spend {overspend} a month more than they earn, so all of it has to come from cutting flexible spending." : "";
+  const tooMuch = f.tooMuch ? " That's more than they can free up each month ({freeable}), so the shock would need to hit later." : "";
+  return make("If they auto-save {monthly_save} every month for {hit_in}, their savings grow from {savings_now} to {saved_at_hit}." + result + over + tooMuch, all);
 }
 
 export type Segment = { text: string } | { num: string };
@@ -262,8 +264,8 @@ export interface Answer {
 }
 
 /** Ask the model for a warmer wording and check it; on any failure return the template. Never throws. */
-export async function answer(q: QuestionId, m: Metrics, shock: Shock, mode: Mode, call: ModelCall | null): Promise<Answer> {
-  const t = answerTemplate(q, m, shock, mode);
+export async function answer(q: QuestionId, m: Metrics, shock: Shock, mode: Mode, call: ModelCall | null, opts: PlanOptions = {}): Promise<Answer> {
+  const t = answerTemplate(q, m, shock, mode, opts);
   const sources = t.sources.map((s) => SOURCES[s]);
   const fallback = (rejected?: string): Answer => ({ segments: toSegments(t.text, t.slots), sources, source: "template", rejected });
   if (!call) return fallback();
@@ -274,6 +276,32 @@ export async function answer(q: QuestionId, m: Metrics, shock: Shock, mode: Mode
   } catch (e) {
     return fallback(e instanceof Error ? e.message : "error");
   }
+}
+
+/** Slider values from the browser: cut 10–50%, save $0–$50,000 a month, hit-in 6/12/24 months. Anything else is dropped. */
+export function sanitizePlanOptions(raw: unknown): PlanOptions {
+  if (typeof raw !== "object" || raw === null) return {};
+  const r = raw as Record<string, unknown>;
+  const out: PlanOptions = {};
+  if (typeof r.cut === "number" && Number.isFinite(r.cut)) out.cut = Math.min(LEAN_CUT_MAX, Math.max(LEAN_CUT_MIN, r.cut));
+  if (typeof r.save === "number" && Number.isFinite(r.save)) out.save = Math.min(50_000, Math.max(0, r.save));
+  if (HIT_INS.includes(r.hitIn as HitIn)) out.hitIn = r.hitIn as HitIn;
+  return out;
+}
+
+const PRESET_WORDS: [QuestionId, RegExp][] = [
+  ["layoff", /layoff|lay ?off|laid off|unemploy|job search|find (a|another) job|new job/],
+  ["why6", /\bsix\b|\b6\b|why .*months?/],
+  ["cut", /\bcut|lean|flexib|spend less|spending less/],
+  ["saving", /sav|fund|auto|payday|put aside/],
+  ["last", /\blast|runway|run out|survive|money|how long/],
+];
+
+/** The preset question a typed question is most likely asking, or null. Used when no model can answer. */
+export function matchPreset(text: string): QuestionId | null {
+  const t = text.toLowerCase();
+  for (const [q, re] of PRESET_WORDS) if (re.test(t)) return q;
+  return null;
 }
 
 export function sanitizeQuestion(raw: unknown): QuestionId | null {
