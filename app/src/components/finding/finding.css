@@ -1,0 +1,11 @@
+/* Flies buzzing round a tangerine that has run out (Two customers race). */
+.fd-fly {
+  animation: fd-buzz 1.6s ease-in-out infinite alternate;
+}
+@keyframes fd-buzz {
+  from { transform: translate(0, 0); }
+  to { transform: translate(2px, -3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-fly { animation: none; }
+}
