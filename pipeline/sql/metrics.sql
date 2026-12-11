@@ -1,10 +1,9 @@
 -- =====================================================================
--- metrics.sql: the customer numbers, calculated inside Tiger Data.
+-- metrics.sql: the customer numbers, calculated inside Postgres.
 --
 -- Run by pipeline/load_tiger.py right after the raw tables are loaded.
 -- Statements are separated by a semicolon at the end of a line, and the
--- runner executes them one at a time (continuous aggregates cannot be
--- created inside a transaction). Do not put a semicolon at the end of a
+-- runner executes them one at a time. Do not put a semicolon at the end of a
 -- comment line.
 --
 -- Everything here must reproduce pipeline/build_data.py exactly:
@@ -133,12 +132,12 @@ CREATE UNIQUE INDEX customer_metrics_pk ON customer_metrics (account_id);
 -- 2. account_series: the per-customer chart data (one row per month).
 --
 -- This replaces app/public/data/accounts/<id>.json "monthsRows".
--- time_bucket('1 month', ...) snaps each row to the first day of its month.
+-- date_trunc('month', ...) snaps each row to the first day of its month.
 -- ---------------------------------------------------------------------
 CREATE VIEW account_series AS
 SELECT
     account_id,
-    time_bucket('1 month', month)::date                                          AS month,
+    date_trunc('month', month::timestamp)::date                                      AS month,
     money_in,
     money_out,
     household_bills,
@@ -160,8 +159,6 @@ FROM monthly_summary;
 -- Matches build_data.py: pd.qcut(I.rank(method="first"), 5). Ties are
 -- broken by account_id, like the "first" ranking over the sorted index.
 -- 4,500 accounts split into exactly 900 per fifth.
--- A normal table is used because a continuous aggregate can join a
--- hypertable to a plain table but not to a materialized view.
 -- ---------------------------------------------------------------------
 CREATE TABLE account_income_group AS
 SELECT
@@ -180,17 +177,14 @@ ALTER TABLE account_income_group ADD PRIMARY KEY (account_id);
 
 
 -- ---------------------------------------------------------------------
--- 4. income_group_monthly: continuous aggregate of monthly averages by
+-- 4. income_group_monthly: materialized view of monthly averages by
 --    income group. It feeds findings like "top earners: 1.8 months".
 --
--- Only AVERAGES live here. Exact medians cannot be calculated in a
--- continuous aggregate, and the judges' definitions require medians, so
--- customer_metrics (above) stays a plain materialized view.
+-- Only AVERAGES live here; the judges' medians are in customer_metrics.
 -- ---------------------------------------------------------------------
-CREATE MATERIALIZED VIEW income_group_monthly
-WITH (timescaledb.continuous) AS
+CREATE MATERIALIZED VIEW income_group_monthly AS
 SELECT
-    time_bucket('1 month', ms.month)                                             AS bucket,
+    date_trunc('month', ms.month::timestamp)::date                               AS bucket,
     g.income_fifth,
     g.fifth_no,
     count(*)                                                                     AS n_accounts,
@@ -200,7 +194,4 @@ SELECT
     avg(ms.days_below_zero)                                                      AS avg_days_below_zero
 FROM monthly_summary ms
 JOIN account_income_group g ON g.account_id = ms.account_id
-GROUP BY bucket, g.income_fifth, g.fifth_no
-WITH NO DATA;
-
-CALL refresh_continuous_aggregate('income_group_monthly', NULL, NULL);
+GROUP BY bucket, g.income_fifth, g.fifth_no;

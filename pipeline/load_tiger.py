@@ -1,4 +1,4 @@
-"""Load the raw CSVs into Tiger Data (Postgres + TimescaleDB).
+"""Load the raw CSVs into Postgres.
 
 Usage:  python pipeline/load_tiger.py [path/to/data/folder]
 
@@ -81,9 +81,8 @@ def csv_rows(path: str) -> int:
 def run_sql_file(url: str, path: str) -> int:
     """Run a .sql file one statement at a time, in autocommit mode.
 
-    Continuous aggregates cannot be created inside a transaction, so each
-    statement runs on its own. Comment lines are dropped first, then the file
-    is split on a semicolon at the end of a line.
+    Comment lines are dropped first, then the file is split on a semicolon at
+    the end of a line.
     """
     text = "\n".join(l for l in open(path, encoding="utf-8").read().splitlines()
                      if not l.lstrip().startswith("--"))
@@ -129,25 +128,11 @@ def main() -> None:
             db_rows = conn.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
             results.append((name, csv_rows(csv_path), db_rows))
 
-        # monthly_summary: text month -> date, then a hypertable on month.
+        # monthly_summary: text month -> date.
         conn.execute(
             "ALTER TABLE monthly_summary ALTER COLUMN month TYPE date "
             "USING (month || '-01')::date"
         )
-        conn.execute(
-            "SELECT create_hypertable('monthly_summary', by_range('month', INTERVAL '3 months'), "
-            "migrate_data => true)"
-        )
-        conn.commit()
-
-        hyper = conn.execute(
-            "SELECT count(*) FROM timescaledb_information.hypertables "
-            "WHERE hypertable_name = 'monthly_summary'"
-        ).fetchone()[0]
-        chunks = conn.execute(
-            "SELECT count(*) FROM timescaledb_information.chunks "
-            "WHERE hypertable_name = 'monthly_summary'"
-        ).fetchone()[0]
 
     print(f"{'table':<18}{'csv rows':>10}{'db rows':>10}")
     ok = True
@@ -155,9 +140,8 @@ def main() -> None:
         flag = "" if c == d else "   <-- MISMATCH"
         ok = ok and c == d
         print(f"{name:<18}{c:>10}{d:>10}{flag}")
-    print(f"monthly_summary is a hypertable: {bool(hyper)} ({chunks} chunks)")
-    if not ok or not hyper:
-        raise SystemExit("FAILED: row counts differ or hypertable missing.")
+    if not ok:
+        raise SystemExit("FAILED: row counts differ.")
     print("OK: every table matches its CSV.")
 
     load_findings(database_url())
