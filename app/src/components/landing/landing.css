@@ -10,27 +10,6 @@
 .ld-item:hover .ld-hop, .ld-item:focus-visible .ld-hop { animation: ld-hop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes ld-hop { 40% { transform: translateY(-28px) scale(1.04, 0.96); } 70% { transform: translateY(0) scale(1.08, 0.9); } }
 
-.ld-slide { transition: transform 0.46s cubic-bezier(0.2, 0.7, 0.3, 1); }
-
-/* a new pick slides down the pipe, then squashes as it lands */
-.ld-drop { animation: ld-drop 0.95s both; transform-origin: 0 46px; }
-@keyframes ld-drop {
-  0% { transform: translateY(var(--from)) rotate(0); animation-timing-function: ease-in; }
-  30% { transform: translateY(calc(var(--from) * 0.8)) rotate(14deg); animation-timing-function: ease-in; }
-  72% { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
-  82% { transform: scale(1.16, 0.8); }
-  92% { transform: scale(0.95, 1.06); }
-  100% { transform: none; }
-}
-
-/* the one pushed off the far end rolls off and drops */
-.ld-fall { animation: ld-fall 1s both; }
-@keyframes ld-fall {
-  0% { transform: translate(0, 0) rotate(0); animation-timing-function: linear; }
-  40% { transform: translate(var(--edge), 0) rotate(-200deg); animation-timing-function: ease-in; opacity: 1; }
-  100% { transform: translate(calc(var(--edge) - 70px), 560px) rotate(-520deg); opacity: 0; }
-}
-
 .ld-orbit { animation: ld-orbit 1.3s linear infinite; }
 @keyframes ld-orbit { to { transform: rotate(360deg); } }
 .ld-drip { animation: ld-drip 1.5s ease-in infinite; }
@@ -41,8 +20,7 @@
 .ld-lights.on .ld-lt:nth-child(odd) { animation-delay: 0.25s; }
 @keyframes ld-lt { 0% { fill: #ffe066; } 50% { fill: #ffd7b8; } }
 
-.ld-arm { transform-box: view-box; transition: transform 0.35s cubic-bezier(0.4, 1.6, 0.5, 1); cursor: pointer; }
-.ld-arm.pulled { transform: scaleY(-0.72); transition: transform 0.18s ease-in; }
+.ld-arm { cursor: pointer; }
 
 .ld-btn { cursor: pointer; outline: none; }
 .ld-btn:hover rect { fill: #e4570f; }
@@ -60,6 +38,4 @@
 @media (prefers-reduced-motion: reduce) {
   .ld-blink, .ld-bob, .ld-orbit, .ld-drip, .ld-lights.on .ld-lt, .ld-bubble, .ld-stamp { animation: none; }
   .ld-item:hover .ld-hop { animation: none; }
-  .ld-drop { animation-duration: 0.01s; }
-  .ld-slide, .ld-arm { transition: none; }
 }

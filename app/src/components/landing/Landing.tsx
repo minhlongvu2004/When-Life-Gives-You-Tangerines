@@ -37,6 +37,28 @@ const LEVER_X = MX + MW, LEVER_Y = MY + 184, ARM_X = LEVER_X + 24;
 const TONE = { good: "var(--good-text)", warn: "var(--warn-text)", bad: "var(--critical-text)" } as const;
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const easeOut = (p: number) => 1 - (1 - p) ** 3;
+
+/**
+ * Frame-by-frame motion on SVG `transform` attributes. CSS animations are not used for anything that
+ * travels: the page is scaled with CSS zoom, and Chrome applies that zoom twice to CSS transforms on
+ * SVG, which threw the tangerine off course.
+ */
+function tween(ms: number, step: (p: number) => void, done?: () => void): () => void {
+  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const dur = reduce ? 1 : ms;
+  const t0 = performance.now();
+  let raf = 0;
+  step(0);
+  const f = (now: number) => {
+    const p = Math.min(1, (now - t0) / dur);
+    step(p);
+    if (p < 1) raf = requestAnimationFrame(f);
+    else done?.();
+  };
+  raf = requestAnimationFrame(f);
+  return () => cancelAnimationFrame(raf);
+}
 
 export function Landing({
   ready,
@@ -78,7 +100,7 @@ export function Landing({
 
   // ----- machine -----
   const [spinning, setSpinning] = useState(false);
-  const [pulled, setPulled] = useState(false);
+  const arm = useRef<SVGGElement>(null);
   const [lit, setLit] = useState(0); // how many reels show a real digit
   const strips = useRef<(SVGGElement | null)[]>([]);
   const reelAt = useRef([0, 0, 0, 0, 0]);
@@ -138,8 +160,11 @@ export function Landing({
     const ds = reelDigits(c.id);
     setLit(5);
     if (spin) {
-      setPulled(true);
-      later(() => setPulled(false), 220);
+      const a = arm.current;
+      const setArm = (sy: number) => a?.setAttribute("transform", `translate(0,${LEVER_Y}) scale(1,${sy}) translate(0,${-LEVER_Y})`);
+      tween(180, (p) => setArm(1 - 1.72 * p * p), () =>
+        tween(420, (p) => setArm(-0.72 + 1.72 * (1 - (1 - p) ** 2) + 0.12 * Math.sin(p * Math.PI)), () => a?.removeAttribute("transform")),
+      );
       setSpinning(true);
       ds.forEach((d, i) => setReel(i, d, 1.0 + i * 0.25));
       await sleep(2050);
@@ -337,7 +362,7 @@ export function Landing({
           {/* lever */}
           <rect x={LEVER_X} y={LEVER_Y - 28} width={14} height={56} rx={6} fill="var(--surface-2)" stroke="var(--border)" />
           <rect x={LEVER_X + 8} y={LEVER_Y - 8} width={22} height={16} rx={6} fill="var(--axis)" />
-          <g className={`ld-arm ${pulled ? "pulled" : ""}`} style={{ transformOrigin: `${ARM_X}px ${LEVER_Y}px` }} onClick={pull} aria-hidden>
+          <g ref={arm} className="ld-arm" onClick={pull} aria-hidden>
             <rect x={ARM_X - 6} y={LEVER_Y - 150} width={12} height={152} rx={6} fill="var(--axis)" />
             <rect x={ARM_X - 2.5} y={LEVER_Y - 144} width={3} height={136} rx={1.5} fill="#fff" opacity={0.6} />
             <circle cx={ARM_X} cy={LEVER_Y - 158} r={21} fill="url(#ld-peel)" />
@@ -381,16 +406,75 @@ function Shelfed({ it, idx, look, onOpen, onHover }: { it: Item; idx: number; lo
   const mood: Mood = shelfMood(it.c.months, it.phase === "idle" && it.slot > 0);
   const tone = TONE[toneOf(it.c.months)];
   const idle = it.phase === "idle";
-  const wrapStyle =
-    it.phase === "drop"
-      ? ({ "--from": `${MY + MH - 40 - CY}px` } as CSSProperties)
-      : it.phase === "fall"
-        ? ({ "--edge": `${EDGE - x}px` } as CSSProperties)
-        : undefined;
+  const outer = useRef<SVGGElement>(null);
+  const wrap = useRef<SVGGElement>(null);
+  const roll = useRef<SVGGElement>(null);
+  const xNow = useRef(x);
+
+  // pushed along the shelf: roll one turn to the next slot
+  useLayoutEffect(() => {
+    const from = xNow.current;
+    if (from === x) return;
+    return tween(
+      460,
+      (p) => {
+        const e = easeOut(p);
+        xNow.current = from + (x - from) * e;
+        outer.current?.setAttribute("transform", `translate(${xNow.current},${CY})`);
+        roll.current?.setAttribute("transform", `rotate(${(x < from ? -360 : 360) * e})`);
+      },
+      () => roll.current?.removeAttribute("transform"),
+    );
+  }, [x]);
+
+  // new pick: slide down the pipe, wobble, then squash onto the shelf
+  useLayoutEffect(() => {
+    if (it.phase !== "drop") return;
+    const from = MY + MH - 40 - CY;
+    const foot = R * 0.93;
+    return tween(
+      950,
+      (p) => {
+        const w = wrap.current;
+        if (!w) return;
+        if (p < 0.72) {
+          const q = p / 0.72;
+          w.setAttribute("transform", `translate(0,${from * (1 - q * q)}) rotate(${14 * Math.sin(q * Math.PI * 2) * (1 - q)})`);
+        } else {
+          const b = Math.sin(((p - 0.72) / 0.28) * Math.PI);
+          w.setAttribute("transform", `translate(0,${foot}) scale(${1 + 0.16 * b},${1 - 0.2 * b}) translate(0,${-foot})`);
+        }
+      },
+      () => wrap.current?.removeAttribute("transform"),
+    );
+    // runs once, when the pick is dropped in
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // pushed off the far end: roll to the edge, then drop out of sight
+  useLayoutEffect(() => {
+    if (it.phase !== "fall") return;
+    const x0 = xNow.current;
+    const toEdge = EDGE - x0;
+    return tween(1000, (p) => {
+      const w = wrap.current;
+      if (!w) return;
+      if (p < 0.4) {
+        const q = p / 0.4;
+        w.setAttribute("transform", `translate(${toEdge * q},0) rotate(${(toEdge * q) / R * 57.3})`);
+      } else {
+        const q = (p - 0.4) / 0.6;
+        w.setAttribute("transform", `translate(${toEdge - 70 * q},${560 * q * q}) rotate(${(toEdge / R) * 57.3 - 300 * q})`);
+        w.style.opacity = String(1 - q);
+      }
+    });
+  }, [it.phase]);
+
   return (
     <g
-      className="ld-item ld-slide"
-      style={{ transform: `translate(${x}px, ${CY}px)` }}
+      ref={outer}
+      className="ld-item"
+      transform={`translate(${x},${CY})`}
       role="button"
       tabIndex={idle ? 0 : -1}
       aria-label={`Open customer ${it.c.id}, savings last ${monthsLabel(it.c.months)}`}
@@ -399,11 +483,11 @@ function Shelfed({ it, idx, look, onOpen, onHover }: { it: Item; idx: number; lo
       onMouseEnter={() => idle && onHover(true)}
       onMouseLeave={() => onHover(false)}
     >
-      <ellipse cy={R * 0.93 + 2} rx={R * 0.8} ry={R * 0.1} fill="#3a281e" opacity={it.phase === "idle" ? 0.09 : 0} />
-      <g className={it.phase === "drop" ? "ld-drop" : it.phase === "fall" ? "ld-fall" : ""} style={wrapStyle}>
+      <ellipse cy={R * 0.93 + 2} rx={R * 0.8} ry={R * 0.1} fill="#3a281e" opacity={idle ? 0.09 : 0} />
+      <g ref={wrap}>
         <g className={idle ? "ld-bob" : ""} style={{ animationDelay: `${-idx * 0.55}s` }}>
           <g className="ld-hop">
-            <g className="ld-slide" style={{ transform: `rotate(${-360 * it.turns}deg)` }}>
+            <g ref={roll}>
               <Character r={R} mood={mood} look={look} />
             </g>
           </g>
