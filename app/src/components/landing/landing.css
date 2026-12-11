@@ -1,0 +1,65 @@
+/* Engine landing: the customer machine and the shelf of tangerines. */
+
+.ld-blink { animation: ld-blink 4.4s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ld-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.08); } }
+
+.ld-bob { animation: ld-bob 2.8s ease-in-out infinite; }
+@keyframes ld-bob { 50% { transform: translateY(-7px); } }
+
+.ld-item { cursor: pointer; outline: none; }
+.ld-item:hover .ld-hop, .ld-item:focus-visible .ld-hop { animation: ld-hop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes ld-hop { 40% { transform: translateY(-28px) scale(1.04, 0.96); } 70% { transform: translateY(0) scale(1.08, 0.9); } }
+
+.ld-slide { transition: transform 0.46s cubic-bezier(0.2, 0.7, 0.3, 1); }
+
+/* a new pick slides down the pipe, then squashes as it lands */
+.ld-drop { animation: ld-drop 0.95s both; transform-origin: 0 46px; }
+@keyframes ld-drop {
+  0% { transform: translateY(var(--from)) rotate(0); animation-timing-function: ease-in; }
+  30% { transform: translateY(calc(var(--from) * 0.8)) rotate(14deg); animation-timing-function: ease-in; }
+  72% { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
+  82% { transform: scale(1.16, 0.8); }
+  92% { transform: scale(0.95, 1.06); }
+  100% { transform: none; }
+}
+
+/* the one pushed off the far end rolls off and drops */
+.ld-fall { animation: ld-fall 1s both; }
+@keyframes ld-fall {
+  0% { transform: translate(0, 0) rotate(0); animation-timing-function: linear; }
+  40% { transform: translate(var(--edge), 0) rotate(-200deg); animation-timing-function: ease-in; opacity: 1; }
+  100% { transform: translate(calc(var(--edge) - 70px), 560px) rotate(-520deg); opacity: 0; }
+}
+
+.ld-orbit { animation: ld-orbit 1.3s linear infinite; }
+@keyframes ld-orbit { to { transform: rotate(360deg); } }
+.ld-drip { animation: ld-drip 1.5s ease-in infinite; }
+@keyframes ld-drip { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+
+.ld-lt { fill: #ffd7b8; }
+.ld-lights.on .ld-lt { animation: ld-lt 0.5s steps(1) infinite; }
+.ld-lights.on .ld-lt:nth-child(odd) { animation-delay: 0.25s; }
+@keyframes ld-lt { 0% { fill: #ffe066; } 50% { fill: #ffd7b8; } }
+
+.ld-arm { transform-box: view-box; transition: transform 0.35s cubic-bezier(0.4, 1.6, 0.5, 1); cursor: pointer; }
+.ld-arm.pulled { transform: scaleY(-0.72); transition: transform 0.18s ease-in; }
+
+.ld-btn { cursor: pointer; outline: none; }
+.ld-btn:hover rect { fill: #e4570f; }
+.ld-btn:focus-visible rect { stroke: var(--ink); stroke-width: 2; }
+
+.ld-bubble { animation: ld-pop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: fill-box; transform-origin: 50% 100%; pointer-events: none; }
+@keyframes ld-pop { from { transform: scale(0.6); opacity: 0; } }
+
+.ld-stamp { animation: ld-stamp 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); transform-box: fill-box; transform-origin: center; }
+@keyframes ld-stamp { from { transform: scale(2.4); opacity: 0; } }
+
+.ld-conf { animation: ld-conf 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+@keyframes ld-conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-blink, .ld-bob, .ld-orbit, .ld-drip, .ld-lights.on .ld-lt, .ld-bubble, .ld-stamp { animation: none; }
+  .ld-item:hover .ld-hop { animation: none; }
+  .ld-drop { animation-duration: 0.01s; }
+  .ld-slide, .ld-arm { transition: none; }
+}

@@ -1,15 +1,15 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Search, Shuffle, X } from "lucide-react";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadDetail, loadFindings, loadMetrics, monthRows, usePromise, type AccountDetail } from "@/lib/data";
 import { NO_SHOCK, type Mode, type Shock } from "@/lib/engine";
 import { effectiveShock } from "@/lib/planCards";
 import { nowYM } from "@/lib/whatif/scenarios";
 import { isShock, SHOCK_PRESETS } from "@/lib/shocks";
 import { StepCustomer, StepPlan, StepShock, type Peers } from "./guided";
+import { Landing } from "./landing/Landing";
 
 const FIFTHS = ["lowest", "low", "middle", "high", "highest"];
 const STEPS = ["Customer", "Shock", "Plan"] as const;
@@ -85,7 +85,7 @@ export function Engine() {
 
   if (!m)
     return (
-      <Landing ready={!!metrics} featured={findings?.featured ?? []} onOpen={(n) => metrics?.has(n) && open(n)} has={(n) => !!metrics?.has(n)} all={all} />
+      <Landing ready={!!metrics} metrics={metrics} featured={findings?.featured ?? []} onOpen={(n) => metrics?.has(n) && open(n)} />
     );
 
   const who = detail?.owner
@@ -163,97 +163,6 @@ export function Engine() {
           }} />}
         </motion.div>
       </AnimatePresence>
-    </div>
-  );
-}
-
-function Landing({
-  ready,
-  featured,
-  onOpen,
-  has,
-  all,
-}: {
-  ready: boolean;
-  featured: { id: number; label: string }[];
-  onOpen: (n: number) => void;
-  has: (n: number) => boolean;
-  all: { id: number }[];
-}) {
-  const [v, setV] = useState("");
-  const [err, setErr] = useState("");
-  const ref = useRef<HTMLInputElement>(null);
-  const go = (raw: string) => {
-    const n = Number(raw.trim());
-    if (!has(n)) {
-      setErr("No customer with that ID. Try one of the examples below.");
-      return;
-    }
-    onOpen(n);
-  };
-  return (
-    <div className="flex flex-col items-center justify-center py-6 text-center">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-2xl">
-        <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-ink-2">
-          <span className="size-1.5 rounded-full bg-accent" /> 4,500 real bank customers · 1 million transactions
-        </div>
-        <h1 className="mt-6 text-5xl font-semibold tracking-tighter sm:text-7xl">
-          Will they <span className="text-accent">make it?</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-lg text-lg text-ink-2">
-          Pick a customer. Hit them with a layoff, a broken furnace or a rent hike. See if their savings last, and what to do about it.
-        </p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            go(v);
-          }}
-          className="mx-auto mt-9 flex max-w-md items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-lg shadow-black/5 focus-within:border-accent"
-        >
-          <Search className="size-5 text-muted" aria-hidden />
-          <input
-            ref={ref}
-            autoFocus
-            inputMode="numeric"
-            value={v}
-            onChange={(e) => {
-              setV(e.target.value);
-              setErr("");
-            }}
-            placeholder={ready ? "Enter an account ID" : "Loading…"}
-            className="tnum min-w-0 flex-1 bg-transparent py-2 text-lg outline-none placeholder:text-muted"
-            aria-label="Account ID"
-          />
-          <button
-            disabled={!ready}
-            className="btn btn-primary rounded-xl px-5 py-2.5"
-          >
-            Go <ArrowRight className="size-4" aria-hidden />
-          </button>
-        </form>
-        {err && <p className="mt-3 text-sm text-critical-text">{err}</p>}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm">
-          {featured.slice(0, 3).map((f) => (
-            <button
-              key={f.id}
-              onClick={() => onOpen(f.id)}
-              className="btn btn-secondary rounded-full px-3.5 py-1.5"
-            >
-              {f.label}
-            </button>
-          ))}
-          <button
-            onClick={() => all.length && onOpen(all[Math.floor(Math.random() * all.length)].id)}
-            className="btn btn-outline rounded-full px-3 py-1.5"
-          >
-            <Shuffle className="size-3.5" aria-hidden /> Surprise me
-          </button>
-        </div>
-      </motion.div>
-      <Link href="/finding" className="group mt-12 text-sm text-ink-2 hover:text-ink">
-        <span className="font-semibold text-accent-ink">The surprise:</span> the more you earn, the fewer months you survive{" "}
-        <ArrowRight className="inline size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </Link>
     </div>
   );
 }
