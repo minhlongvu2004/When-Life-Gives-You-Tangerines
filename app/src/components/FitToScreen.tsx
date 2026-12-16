@@ -22,7 +22,7 @@ export function FitToScreen({ children }: { children: ReactNode }) {
     const i = inner.current;
     if (!o || !i) return;
     const measure = () => {
-      // long scrolling pages (What If) opt out of zoom-to-fit and render at 100%
+      // pages that size themselves (What If) opt out of zoom-to-fit and render at 100%
       if (i.querySelector("[data-no-fit]")) {
         setScale(1);
         return;
@@ -49,7 +49,7 @@ export function FitToScreen({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={outer} className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+    <div ref={outer} className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
       <div ref={inner} style={{ zoom: scale }} className="mx-auto my-auto w-full max-w-6xl px-4 pb-2 sm:px-6">
         {children}
       </div>
