@@ -18,8 +18,9 @@ export const ease = (a: number, b: number, v: number) => {
 };
 
 /** Seconds into the act when the dollars start and stop counting. */
-export const COUNT = { from: 0.9, to: 3.6 } as const;
-export const monthAt = (seconds: number, h: number) => h * ease(COUNT.from, COUNT.to, seconds);
+export const COUNT = { from: 1, to: 6.6 } as const;
+/** Months pass at a steady pace, so the time bar is easy to follow. */
+export const monthAt = (seconds: number, h: number) => h * clamp((seconds - COUNT.from) / (COUNT.to - COUNT.from), 0, 1);
 
 /** Savings at a fractional month, so the dollars can count smoothly. */
 export function balanceAt(f: Future, t: number): number {
@@ -47,6 +48,12 @@ export function short(v: number): string {
 export const full = (v: number) => `${minus(v)}$${Math.round(Math.abs(v)).toLocaleString("en-CA")}`;
 /** Today, then "Apr '28". */
 export const monthLabel = (now: YM, t: number) => (t === 0 ? "Today" : monthName(now, t, true).replace(" ", " '"));
+
+/** The first month savings are below $0, up to month h. Null if they never are, or if they start that way. */
+export function firstDebt(f: Future, h: number): number | null {
+  const i = f.points.findIndex((p) => p.balance < 0);
+  return i > 0 && i <= h ? i : null;
+}
 
 const lowest = (f: Future, h: number) => Math.min(...f.points.slice(0, h + 1).map((p) => p.balance));
 

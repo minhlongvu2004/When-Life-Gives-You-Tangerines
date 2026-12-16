@@ -7,7 +7,7 @@ import { GOAL_TEMPLATES, newGoal } from "./whatif/goals";
 import { badDefaults, SCENARIOS, WELL_DEFAULT } from "./whatif/scenarios";
 import { HORIZONS, simulate } from "./whatif/simulate";
 import { guidance } from "./whatif/story";
-import { answer, balanceAt, COUNT, cushionNeeded, full, MAIN_FIELD, monthAt, moodAt, short, sliderRange } from "./whatifScreen";
+import { answer, balanceAt, COUNT, cushionNeeded, firstDebt, full, MAIN_FIELD, monthAt, moodAt, short, sliderRange } from "./whatifScreen";
 
 const now = { y: 2026, m: 12 };
 const raw = JSON.parse(readFileSync(path.join(__dirname, "../../public/data/metrics.json"), "utf8")) as { columns: string[]; rows: (number | string)[][] };
@@ -43,6 +43,17 @@ describe("counting", () => {
     const { well } = futures(customer(52783), "job", 12);
     expect(balanceAt(well, 12)).toBe(well.points[12].balance);
     expect(balanceAt(well, well.points.length - 1)).toBe(well.points.at(-1)!.balance);
+  });
+});
+
+describe("the time bar's warning", () => {
+  it("marks the first month in debt, only inside the timeframe", () => {
+    const { well, bad } = futures(customer(52783), "job", 12);
+    const at = firstDebt(bad, 12)!;
+    expect(bad.points[at].balance).toBeLessThan(0);
+    expect(bad.points[at - 1].balance).toBeGreaterThanOrEqual(0);
+    expect(firstDebt(bad, at - 1)).toBeNull();
+    expect(firstDebt(well, 12)).toBeNull();
   });
 });
 

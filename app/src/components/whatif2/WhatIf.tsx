@@ -14,12 +14,14 @@ import { loadDetail, loadFindings, loadMetrics, usePromise, type AccountDetail }
 import type { Metrics } from "@/lib/engine";
 import { nowYM, SCENARIOS, type FieldDef, type ScenarioKind, type YM } from "@/lib/whatif/scenarios";
 import { HORIZONS, type Future, type Horizon } from "@/lib/whatif/simulate";
-import { answer, balanceAt, COUNT, full, MAIN_FIELD, monthAt, monthLabel, moodAt, short, sliderRange, type Role } from "@/lib/whatifScreen";
+import { answer, balanceAt, COUNT, full, MAIN_FIELD, monthLabel, moodAt, short, sliderRange, type Role } from "@/lib/whatifScreen";
 import { Character, LandingDefs } from "../landing/Character";
 import { Slider } from "../ui";
 import { CustomerPill } from "./CustomerPill";
 import { spread, unitOf, type Frame } from "./frame";
 import { AdjustPanel, WhyPanel, type PanelName } from "./Panels";
+import type { Clock } from "./Stage";
+import { TimeBar } from "./TimeBar";
 import { usePlan } from "./usePlan";
 
 // three.js is only loaded in the browser, after the page
@@ -47,8 +49,8 @@ const horizonLabel = (h: number) =>
       {h / 12} y<i>ea</i>r<i>{h > 12 && "s"}</i>
     </>
   );
-/** Far past the end of any act: everything has settled. */
-const SETTLED = 99;
+/** Far past the end of any act and any timeframe: everything has settled. */
+const SETTLED = { t: 99, month: 99, playing: false };
 
 export function WhatIf() {
   const now = useMemo(() => nowYM(), []);
@@ -135,31 +137,38 @@ function Explore({ m, now, who }: { m: Metrics; now: YM; who: ReactNode }) {
   }, [m.id]);
 
   /* the act: one clock for both tangerines and the counting dollars */
-  const clock = useRef({ t: 0 });
+  const clock: Clock = useRef({ t: 0, month: 0, playing: true });
+  const feed = useRef<(month: number) => void>(() => {});
   const wellNum = useRef<HTMLElement>(null);
   const badNum = useRef<HTMLElement>(null);
   const month = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
   const replay = useCallback(() => {
-    clock.current.t = still ? SETTLED : 0;
+    clock.current = still ? { ...SETTLED } : { t: 0, month: 0, playing: true };
   }, [still]);
   useEffect(replay, [replay]);
 
-  const show = useCallback(
-    (t: number) => {
-      const at = Math.min(h, monthAt(t, h));
-      for (const [el, f] of [[wellNum.current, well], [badNum.current, bad]] as const) {
-        if (!el) continue;
-        const v = balanceAt(f, at);
-        el.textContent = short(v);
-        el.classList.toggle("debt", v < -0.5);
-      }
-      if (month.current) month.current.textContent = monthLabel(now, Math.round(at));
-      setDone(t >= COUNT.to);
+  const show = useCallback(() => {
+    const at = Math.min(h, clock.current.month);
+    for (const [el, f] of [[wellNum.current, well], [badNum.current, bad]] as const) {
+      if (!el) continue;
+      const v = balanceAt(f, at);
+      el.textContent = short(v);
+      el.classList.toggle("debt", v < -0.5);
+    }
+    if (month.current) month.current.textContent = monthLabel(now, Math.round(at));
+    feed.current(at);
+    setDone(clock.current.t >= COUNT.to);
+  }, [well, bad, h, now]);
+  useEffect(show, [show, picked]);
+  /** Hold at one month. The act skips to its end, so they carry on there instead of walking in again. */
+  const goTo = useCallback(
+    (to: number) => {
+      clock.current = { t: Math.max(clock.current.t, COUNT.to), month: to, playing: false };
+      show();
     },
-    [well, bad, h, now],
+    [show],
   );
-  useEffect(() => show(clock.current.t), [show, picked]);
 
   const choose = (kind: ScenarioKind) => {
     plan.setKind(kind);
@@ -193,8 +202,8 @@ function Explore({ m, now, who }: { m: Metrics; now: YM; who: ReactNode }) {
   const closePanel = useCallback(() => setPanel(null), []);
   const main = plan.def.fields.find((f) => f.key === MAIN_FIELD[plan.kind].key)!;
   const onFlat = useCallback(() => {
-    clock.current.t = SETTLED;
-    show(SETTLED);
+    clock.current = { ...SETTLED };
+    show();
   }, [show]);
 
   return (
@@ -252,6 +261,7 @@ function Explore({ m, now, who }: { m: Metrics; now: YM; who: ReactNode }) {
             </div>
           </div>
         )}
+        {picked && <TimeBar well={well} bad={bad} h={h} now={now} icon={CHOICES[plan.kind].icon} feed={feed} onMove={goTo} />}
 
         <div className="w2-dock">
           <button className="w2-replay" onClick={replay} disabled={!picked} aria-label="Play again" title="Play again">

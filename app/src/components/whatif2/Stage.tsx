@@ -14,8 +14,8 @@ import { groundY, spread, unitOf, type Frame } from "./frame";
 import { back, bump, canvasTexture, COLOR, damp, Gloss, hash, type V3 } from "./kit";
 import { Prop } from "./Prop";
 
-/** Seconds since the act began. Shared, so both tangerines and the dollars stay together. */
-export type Clock = RefObject<{ t: number }>;
+/** `t` is seconds since the act began. `month` follows it while playing, or stays where the time bar was dragged. */
+export type Clock = RefObject<{ t: number; month: number; playing: boolean }>;
 
 const FOV = 22;
 const FEET = 1.48; // the body's centre sits this far above the ground
@@ -203,7 +203,7 @@ function Tangy({ f, h, kind, side, late, share, clock, still, frame, onReplay }:
     const cue = now - (WAITS.includes(kind) ? Math.min(1.5, late * 0.5) : 0);
 
     // the face follows the counting dollars
-    const month = kind === "normal" ? 0 : Math.min(h, monthAt(now, h));
+    const month = kind === "normal" ? 0 : Math.min(h, clock.current.month);
     const next = moodAt(m, balanceAt(f, month), month);
     if (next !== q.mood) {
       q.mood = next;
@@ -382,10 +382,15 @@ function Ground({ frame }: { frame: Frame }) {
   );
 }
 
-function Ticker({ clock, still, onTick }: { clock: Clock; still: boolean; onTick: (t: number) => void }) {
+function Ticker({ clock, h, still, onTick }: { clock: Clock; h: number; still: boolean; onTick: () => void }) {
   useFrame((_, dt) => {
-    if (!still) clock.current.t += Math.min(dt, 0.05);
-    onTick(clock.current.t);
+    const c = clock.current;
+    if (!still) c.t += Math.min(dt, 0.05);
+    if (c.playing) {
+      c.month = monthAt(c.t, h);
+      c.playing = c.month < h;
+    }
+    onTick();
   }, -2);
   return null;
 }
@@ -398,7 +403,7 @@ export interface StageProps {
   clock: Clock;
   still: boolean;
   frame: Frame;
-  onTick: (t: number) => void;
+  onTick: () => void;
   onReplay: () => void;
 }
 
@@ -408,7 +413,7 @@ export default function Stage({ well, bad, h, kind, clock, still, frame, onTick,
   return (
     <Canvas shadows dpr={[1, 1.75]} gl={{ antialias: true, alpha: true, toneMapping: THREE.NoToneMapping }} aria-hidden>
       <Camera frame={frame} />
-      <Ticker clock={clock} still={still} onTick={onTick} />
+      <Ticker clock={clock} h={h} still={still} onTick={onTick} />
       <ambientLight intensity={0.55} />
       <directionalLight
         position={[-4, 8, 9]}
