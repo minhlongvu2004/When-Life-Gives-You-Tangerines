@@ -11,10 +11,8 @@ import { answer, balanceAt, COUNT, cushionNeeded, full, MAIN_FIELD, monthAt, moo
 
 const now = { y: 2026, m: 12 };
 const raw = JSON.parse(readFileSync(path.join(__dirname, "../../public/data/metrics.json"), "utf8")) as { columns: string[]; rows: (number | string)[][] };
-const customer = (id: number) => {
-  const row = raw.rows.find((r) => r[0] === id)!;
-  return Object.fromEntries(raw.columns.map((c, i) => [c, row[i]])) as unknown as Metrics;
-};
+const everyone = raw.rows.map((row) => Object.fromEntries(raw.columns.map((c, i) => [c, row[i]])) as unknown as Metrics);
+const customer = (id: number) => everyone.find((m) => m.id === id)!;
 const FEATURED = [52783, 97509, 43402, 76493];
 
 function futures(m: Metrics, kind: (typeof SCENARIOS)[number]["kind"], h: number) {
@@ -90,23 +88,24 @@ describe("the answer", () => {
     }
   });
 
-  it("is never blank, and never says safe while in debt, for any choice and timeframe", () => {
-    for (const id of FEATURED)
+  it("is never blank or wrong about debt, for any kind of customer, choice and timeframe", () => {
+    const wrong: string[] = [];
+    // everyone already in debt, and a spread of the rest (all 4,500 pass too, but take a minute)
+    for (const m of everyone.filter((x, i) => x.B < 0 || i % 40 === 0))
       for (const { kind } of SCENARIOS)
         for (const h of HORIZONS) {
-          const { bad, said } = futures(customer(id), kind, h);
-          expect(said.head.length).toBeGreaterThan(0);
-          expect(said.sub.length).toBeGreaterThan(0);
-          expect(`${said.head} ${said.sub}`).not.toMatch(/undefined|NaN|Infinity/);
-          if (Math.min(...bad.points.slice(0, h + 1).map((p) => p.balance)) < 0) expect(said.head).not.toMatch(/^Safe/);
+          const { bad, said } = futures(m, kind, h);
+          const text = `${said.head} | ${said.sub}`;
+          const inDebt = Math.min(...bad.points.slice(0, h + 1).map((p) => p.balance)) < 0;
+          if (!said.head || !said.sub || /undefined|NaN|Infinity|Today|\$0\b/.test(text) || (inDebt && /^Safe/.test(said.head))) wrong.push(`#${m.id} ${kind} ${h}: ${text}`);
         }
+    expect(wrong.length, wrong.slice(0, 12).join("\n")).toBe(0);
   });
 });
 
 describe("the main slider", () => {
   it("exists for every choice and includes the starting value", () => {
-    for (const id of FEATURED) {
-      const m = customer(id);
+    for (const m of everyone) {
       for (const s of SCENARIOS) {
         const f = s.fields.find((x) => x.key === MAIN_FIELD[s.kind].key)!;
         expect(f, s.kind).toBeDefined();

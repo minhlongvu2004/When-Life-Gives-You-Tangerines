@@ -1,5 +1,7 @@
 /* What If: two tangerines acting out a choice. Everything is sized in em from .w2, which follows the window. */
 
+/* fill the scroll area under the header, not just its centred column */
+div:has(> div > .w2) { position: relative; }
 .w2 {
   position: absolute;
   inset: 0;

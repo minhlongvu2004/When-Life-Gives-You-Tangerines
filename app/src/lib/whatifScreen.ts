@@ -95,5 +95,7 @@ export function sliderRange(f: FieldDef, start: number): { min: number; max: num
   const money = f.kind === "money" || f.kind === "monthly" || f.kind === "monthlySigned";
   const top = f.max ?? 100;
   const max = money ? Math.min(top, Math.max(Math.ceil((Math.abs(start) * 2.5) / 500) * 500, 500)) : top;
-  return { min: f.kind === "monthlySigned" ? Math.max(f.min ?? 0, -max) : (f.min ?? 0), max };
+  const min = f.kind === "monthlySigned" ? Math.max(f.min ?? 0, -max) : (f.min ?? 0);
+  // a few customers start outside the field's own limits (a very high salary, say)
+  return { min: Math.min(min, start), max: Math.max(max, start) };
 }
